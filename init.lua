@@ -1,64 +1,75 @@
 require 'deps'
 require 'utils'
 
-local cmd = vim.cmd
 local g = vim.g
 
-require 'oildir'
-
-cmd('colorscheme moonfly')
-
-cmd('set tabstop=4')
-cmd('set shiftwidth=4')
-
-cmd('set number')
-
-cmd('set nowrap')
+require 'oilconf'
+require 'atoneconf'
+require 'undodirconf'
+require 'harpoonconf'
+require 'surroundconf'
+require 'masonconf'
+require 'visualconf'
+require 'autopairconf'
 
 local autoCommands = {
-    open_folds = {
-        {"BufReadPost,FileReadPost", "*", "normal zR"}
-    },
-	save_format = {
-		{'BufWritePre', '*', 'lua vim.lsp.buf.format()'}
-	},
-	treesitter_start = {
-		{'FileType', '<filetype>', 'lua vim.treesitter.start()'}
-	},
+  open_folds = {
+    { "BufReadPost,FileReadPost", "*", "normal zR" }
+  },
+  save_format = {
+    { 'BufWritePre', '*', 'lua vim.lsp.buf.format()' }
+  },
+  treesitter_start = {
+    { 'FileType', '*', function(ev)
+      if vim.bo.filetype == 'oil' then
+        return
+      end
+
+      local ok, _ = pcall(vim.treesitter.get_parser, 0, lang)
+      if not ok then return end
+
+      vim.treesitter.start()
+      vim.wo[0][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+      vim.wo[0][0].foldmethod = 'expr'
+      vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+    end }
+  },
+  lsp_start = {
+    { 'LspAttach', '*', function(args)
+      local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
+      if client:supports_method('textDocument/implementation') then
+        -- Create a keymap for vim.lsp.buf.implementation ...
+      end
+      -- Enable auto-completion. Note: Use CTRL-Y to select an item. |complete_CTRL-Y|
+      if client:supports_method('textDocument/completion') then
+        -- Optional: trigger autocompletion on EVERY keypress. May be slow!
+        -- local chars = {}; for i = 32, 126 do table.insert(chars, string.char(i)) end
+        -- client.server_capabilities.completionProvider.triggerCharacters = chars
+        vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
+      end
+      -- Auto-format ("lint") on save.
+      -- Usually not needed if server supports "textDocument/willSaveWaitUntil".
+      if not client:supports_method('textDocument/willSaveWaitUntil')
+          and client:supports_method('textDocument/formatting') then
+        vim.api.nvim_create_autocmd('BufWritePre', {
+          group = vim.api.nvim_create_augroup('my.lsp', { clear = false }),
+          buffer = args.buf,
+          callback = function()
+            vim.lsp.buf.format({ bufnr = args.buf, id = client.id, timeout_ms = 1000 })
+          end,
+        })
+      end
+    end }
+  }
 }
 
 utils.nvim_create_augroups(autoCommands)
 
 g.no_plugin_maps = true
 
-vim.opt.foldmethod = "expr"
-vim.opt.foldexpr = "nvim_treesitter#foldexpr()"
-vim.o.completeopt = "menuone,noinsert,fuzzy"
-vim.keymap.set('n', '<leader><F5>', vim.cmd.UndotreeToggle)
-
-vim.opt.undodir = os.getenv('HOME') .. "/.undodir"
-vim.opt.undofile = true
-
-require("ultimate-autopair").setup()
-require("nvim-surround").setup()
-
-vim.wo[0][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
-vim.wo[0][0].foldmethod = 'expr'
-vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-
-require("mason").setup()
-require("mason-lspconfig").setup()
-
-vim.api.nvim_create_autocmd('LspAttach', {
-  callback = function(args)
-    local client = vim.lsp.get_client_by_id(args.data.client_id)
-
-    if client:supports_method('textDocument/completion') then
-      vim.lsp.completion.enable(true, client.id, args.buf, {autotrigger = true})
-    end
-  end,
-})
-vim.diagnostic.config({ virtual_lines = true })
+vim.env.CC       = "clang"
+vim.env.CXX      = "clang++"
+vim.diagnostic.config({ virtual_lines = true, underline = true, update_in_insert = true, signs = true })
 
 local pumMaps = {
   ['<Tab>'] = '<C-n>',
@@ -72,32 +83,3 @@ for insertKmap, pumKmap in pairs(pumMaps) do
     return vim.fn.pumvisible() == 1 and pumKmap or insertKmap
   end, { expr = true })
 end
-
-vim.g.dirvish_git_icons = {
-    modified = '🖋️',
-    staged = '✅',
-    renamed = '➜',
-    unmerged = '❌',
-    ignored = '🙈',
-    untracked = '❓',
-    file = '📄',
-    directory = '📁',
-}
-
-local harpoon = require("harpoon")
-
--- REQUIRED
-harpoon.setup()
--- REQUIRED
-
-vim.keymap.set("n", "<leader>a", function() harpoon.list().add() end)
-vim.keymap.set("n", "<C-e>", function() harpoon.ui.toggle_quick_menu(harpoon.list()) end)
-
-vim.keymap.set("n", "<C-h>", function() harpoon.list().select(1) end)
-vim.keymap.set("n", "<C-t>", function() harpoon.list().select(2) end)
-vim.keymap.set("n", "<C-n>", function() harpoon.list().select(3) end)
-vim.keymap.set("n", "<C-s>", function() harpoon.list().select(4) end)
-
--- Toggle previous & next buffers stored within Harpoon list
-vim.keymap.set("n", "<C-S-P>", function() harpoon.list().prev() end)
-vim.keymap.set("n", "<C-S-N>", function() harpoon.list().next() end)

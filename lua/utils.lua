@@ -6,13 +6,30 @@ utils = {}
 -------- This function is taken from https://github.com/norcalli/nvim_utils
 function utils.nvim_create_augroups(definitions)
     for group_name, definition in pairs(definitions) do
-        api.nvim_command('augroup '..group_name)
-        api.nvim_command('autocmd!')
+        local augroup = api.nvim_create_augroup(group_name, { clear = true })
+
         for _, def in ipairs(definition) do
-            local command = table.concat(vim.tbl_flatten{'autocmd', def}, ' ')
-            api.nvim_command(command)
+            -- def is { events, pattern, command_or_callback, opts? }
+            local events  = def[1]
+            local pattern = def[2]
+            local action  = def[3]
+            local opts    = def[4] or {}
+
+            if type(action) == "function" then
+                -- create with callback so we get args table
+                api.nvim_create_autocmd(vim.split(events, ","), vim.tbl_extend("force", {
+                    group = augroup,
+                    pattern = pattern,
+                    callback = function(ev) action(ev) end,
+                }, opts))
+            else
+                -- treat as plain command string (legacy)
+                api.nvim_create_autocmd(vim.split(events, ","), vim.tbl_extend("force", {
+                    group = augroup,
+                    pattern = pattern,
+                    command = action, -- string
+                }, opts))
+            end
         end
-        api.nvim_command('augroup END')
     end
 end
-
