@@ -4,6 +4,10 @@ local Plug = vim.fn['plug#']
 vim.call('plug#begin')
 Plug('bluz71/vim-moonfly-colors', { ['as'] = 'moonfly' })
 Plug('nvimdev/dashboard-nvim')
+Plug('lewis6991/gitsigns.nvim')
+Plug('glepnir/galaxyline.nvim', { ['branch'] = 'main' })
+Plug('romgrk/barbar.nvim')
+Plug('nvim-tree/nvim-web-devicons')
 
 Plug('junegunn/fzf', {
 	['do'] = function()
@@ -12,6 +16,7 @@ Plug('junegunn/fzf', {
 })
 Plug('ibhagwan/fzf-lua')
 
+Plug('https://codeberg.org/andyg/leap.nvim.git')
 Plug('XXiaoA/atone.nvim')
 Plug('smoka7/multicursors.nvim')
 
@@ -35,9 +40,10 @@ Plug('nvim-treesitter/nvim-treesitter', {
 	end
 })
 Plug('nvim-treesitter/nvim-treesitter-textobjects', { ['branch'] = 'main' })
+Plug('nvim-treesitter/nvim-treesitter-context')
 Plug('williamboman/mason.nvim')
 Plug('williamboman/mason-lspconfig.nvim')
 Plug('neovim/nvim-lspconfig')
 
-Plug('JefferyBoy/renamer.nvim')
+Plug('filipdutescu/renamer.nvim')
 vim.call('plug#end')

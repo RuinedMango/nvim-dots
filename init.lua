@@ -3,6 +3,7 @@ require 'utils'
 
 local g = vim.g
 
+require 'gitconf'
 require 'oilconf'
 require 'atoneconf'
 require 'undodirconf'
@@ -11,6 +12,7 @@ require 'surroundconf'
 require 'masonconf'
 require 'visualconf'
 require 'autopairconf'
+require 'leapconf'
 
 local autoCommands = {
   open_folds = {
@@ -70,16 +72,3 @@ g.no_plugin_maps = true
 vim.env.CC       = "clang"
 vim.env.CXX      = "clang++"
 vim.diagnostic.config({ virtual_lines = true, underline = true, update_in_insert = true, signs = true })
-
-local pumMaps = {
-  ['<Tab>'] = '<C-n>',
-  ['<S-Tab>'] = '<C-p>',
-  ['<Down>'] = '<C-n>',
-  ['<Up>'] = '<C-p>',
-  ['<CR>'] = '<C-y>',
-}
-for insertKmap, pumKmap in pairs(pumMaps) do
-  vim.keymap.set('i', insertKmap, function()
-    return vim.fn.pumvisible() == 1 and pumKmap or insertKmap
-  end, { expr = true })
-end
