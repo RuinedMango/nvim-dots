@@ -15,54 +15,54 @@ require 'autopairconf'
 require 'leapconf'
 
 local autoCommands = {
-  open_folds = {
-    { "BufReadPost,FileReadPost", "*", "normal zR" }
-  },
-  save_format = {
-    { 'BufWritePre', '*', 'lua vim.lsp.buf.format()' }
-  },
-  treesitter_start = {
-    { 'FileType', '*', function(ev)
-      if vim.bo.filetype == 'oil' then
-        return
-      end
+	open_folds = {
+		{ "BufReadPost,FileReadPost", "*", "normal zR" }
+	},
+	save_format = {
+		{ 'BufWritePre', '*', 'lua vim.lsp.buf.format()' }
+	},
+	treesitter_start = {
+		{ 'FileType', '*', function(ev)
+			if vim.bo.filetype == 'oil' then
+				return
+			end
 
-      local ok, _ = pcall(vim.treesitter.get_parser, 0, lang)
-      if not ok then return end
+			local ok, _ = pcall(vim.treesitter.get_parser, 0, lang)
+			if not ok then return end
 
-      vim.treesitter.start()
-      vim.wo[0][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
-      vim.wo[0][0].foldmethod = 'expr'
-      vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-    end }
-  },
-  lsp_start = {
-    { 'LspAttach', '*', function(args)
-      local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
-      if client:supports_method('textDocument/implementation') then
-        -- Create a keymap for vim.lsp.buf.implementation ...
-      end
-      -- Enable auto-completion. Note: Use CTRL-Y to select an item. |complete_CTRL-Y|
-      if client:supports_method('textDocument/completion') then
-        -- Optional: trigger autocompletion on EVERY keypress. May be slow!
-        -- local chars = {}; for i = 32, 126 do table.insert(chars, string.char(i)) end
-        -- client.server_capabilities.completionProvider.triggerCharacters = chars
-        vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
-      end
-      -- Auto-format ("lint") on save.
-      -- Usually not needed if server supports "textDocument/willSaveWaitUntil".
-      if not client:supports_method('textDocument/willSaveWaitUntil')
-          and client:supports_method('textDocument/formatting') then
-        vim.api.nvim_create_autocmd('BufWritePre', {
-          group = vim.api.nvim_create_augroup('my.lsp', { clear = false }),
-          buffer = args.buf,
-          callback = function()
-            vim.lsp.buf.format({ bufnr = args.buf, id = client.id, timeout_ms = 1000 })
-          end,
-        })
-      end
-    end }
-  }
+			vim.treesitter.start()
+			vim.wo[0][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+			vim.wo[0][0].foldmethod = 'expr'
+			vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+		end }
+	},
+	lsp_start = {
+		{ 'LspAttach', '*', function(args)
+			local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
+			if client:supports_method('textDocument/implementation') then
+				-- Create a keymap for vim.lsp.buf.implementation ...
+			end
+			-- Enable auto-completion. Note: Use CTRL-Y to select an item. |complete_CTRL-Y|
+			if client:supports_method('textDocument/completion') then
+				-- Optional: trigger autocompletion on EVERY keypress. May be slow!
+				-- local chars = {}; for i = 32, 126 do table.insert(chars, string.char(i)) end
+				-- client.server_capabilities.completionProvider.triggerCharacters = chars
+				vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
+			end
+			-- Auto-format ("lint") on save.
+			-- Usually not needed if server supports "textDocument/willSaveWaitUntil".
+			if not client:supports_method('textDocument/willSaveWaitUntil')
+				and client:supports_method('textDocument/formatting') then
+				vim.api.nvim_create_autocmd('BufWritePre', {
+					group = vim.api.nvim_create_augroup('my.lsp', { clear = false }),
+					buffer = args.buf,
+					callback = function()
+						vim.lsp.buf.format({ bufnr = args.buf, id = client.id, timeout_ms = 1000 })
+					end,
+				})
+			end
+		end }
+	}
 }
 
 utils.nvim_create_augroups(autoCommands)

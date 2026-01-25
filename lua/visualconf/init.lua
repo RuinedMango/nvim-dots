@@ -16,90 +16,137 @@ cmd('set foldlevelstart=99')
 o.completeopt = "menuone,noinsert,fuzzy"
 
 if vim.g.neovide then
-    vim.o.guifont = "Hack Nerd Font:h14" -- text below applies for VimScript
+	vim.o.guifont = "Hack Nerd Font:h14" -- text below applies for VimScript
+	vim.g.neovide_cursor_vfx_mode = "railgun"
+	vim.g.neovide_fullscreen = true
 end
 
-require('dashboard').setup({
-    theme = 'hyper',    -- theme is doom and hyper default is hyper
-    disable_move,       -- default is false disable move keymap for hyper
-    shortcut_type,      -- shortcut type 'letter' or 'number'
-    shuffle_letter,     -- default is false, shortcut 'letter' will be randomize, set to false to have ordered letter
-    letter_list,        -- default is a-z, excluding j and k
-    change_to_vcs_root, -- default is false,for open file in hyper mru. it will change to the root of vcs
-    config = {
-    },                  -- config used for theme
-    hide = {
-        statusline,     -- hide statusline default is true
-        tabline,        -- hide the tabline
-        winbar          -- hide winbar
-    },
-    preview = {
-        command,     -- preview command
-        file_path,   -- preview file path
-        file_height, -- preview file height
-        file_width   -- preview file width
-    }
+vim.g.barbar_auto_setup = false
+
+require('barbar').setup({
+	exclude_ft = { 'oil', 'spaceport' }
+})
+
+require('spaceport').setup({
+
+	-- This prevents the same directory from being repeated multiple times in the recents section
+	-- For example, I have replaceDirs set to { {"~/projects", "_" } } so that ~/projects is not repeated a ton
+	-- Note every element is applied to the directory in order,
+	--   so if you have { {"~/projects", "_"} } and you also want to replace
+	--   ~/projects/foo with @, then you would need
+	--   { {"~/projects/foo", "@"}, {"~/projects", "_"} }
+	--   or { {"~/projects", "_"}, {"_/foo", "@"} }
+	replaceDirs = {},
+
+	-- turn /home/user/ into ~/ (also works on windows for C:\Users\user\)
+	replaceHome = true,
+
+	-- What to do when entering a directory, personally I use "Oil .", but Ex is preinstalled with neovim
+	projectEntry = "Oil .",
+
+	-- The farthest back in time that directories should be shown
+	-- I personally use "yesterday" so that there aren't millions of directories on the screen.
+	-- the possible values are: "pin", "today", "yesterday", "pastWeek", "pastMonth", and "later"
+	lastViewTime = "later",
+
+	-- The maximum number of directories to show in the recents section (0 means show all of them)
+	maxRecentFiles = 0,
+
+	-- The sections to show on the screen (see `Customization` for more info)
+	sections = {
+		"_global_remaps",
+		{
+			"name",
+			config = {
+				style = "lite",
+				gradient = {
+					{ start = "#ff0000", stop = "#990000", dir = "left" },
+				},
+			},
+		},
+		"remaps",
+		"recents",
+	},
+
+	-- toggle or set file and directory icons.
+	--  For example, the following can be used to set different icons `{ file = " ", dir = " ", remaps = " ", pinned = " ", today = " ", yesterday = " ", week = " ", month = " ", long = " ", news = "󱀄 " }`
+	icons = true,
+
+	-- For true speed, it has the type string[][],
+	--  each element of the shortcuts array contains two strings, the first is the key, the second is a match string to a directory
+	--   for example, I have ~/.config/nvim as shortcut f, so I can type `f` to go to my neovim dotfiles, this is set with { { "f", ".config/nvim" } }
+	shortcuts = {
+		{ "f", ".config/nvim" },
+	},
+
+	--- Set to true to have more verbose logging
+	debug = false,
+
+	-- The path to the log file
+	logPath = vim.fn.stdpath("log") .. "/spaceport.log",
+	-- How many hours to preserve each log entry for
+	logPreserveHours = 24,
 })
 
 require('nvim-web-devicons').setup {
-    -- your personal icons can go here (to override)
-    -- you can specify color or cterm_color instead of specifying both of them
-    -- DevIcon will be appended to `name`
-    override = {
-        zsh = {
-            icon = "",
-            color = "#428850",
-            cterm_color = "65",
-            name = "Zsh"
-        }
-    },
-    -- globally enable different highlight colors per icon (default to true)
-    -- if set to false all icons will have the default icon's color
-    color_icons = true,
-    -- globally enable default icons (default to false)
-    -- will get overriden by `get_icons` option
-    default = true,
-    -- globally enable "strict" selection of icons - icon will be looked up in
-    -- different tables, first by filename, and if not found by extension; this
-    -- prevents cases when file doesn't have any extension but still gets some icon
-    -- because its name happened to match some extension (default to false)
-    strict = true,
-    -- set the light or dark variant manually, instead of relying on `background`
-    -- (default to nil)
-    variant = "light|dark",
-    -- override blend value for all highlight groups :h highlight-blend.
-    -- setting this value to `0` will make all icons opaque. in practice this means
-    -- that icons width will not be affected by pumblend option (see issue #608)
-    -- (default to nil)
-    blend = 0,
-    -- same as `override` but specifically for overrides by filename
-    -- takes effect when `strict` is true
-    override_by_filename = {
-        [".gitignore"] = {
-            icon = "",
-            color = "#f1502f",
-            name = "Gitignore"
-        }
-    },
-    -- same as `override` but specifically for overrides by extension
-    -- takes effect when `strict` is true
-    override_by_extension = {
-        ["log"] = {
-            icon = "",
-            color = "#81e043",
-            name = "Log"
-        }
-    },
-    -- same as `override` but specifically for operating system
-    -- takes effect when `strict` is true
-    override_by_operating_system = {
-        ["apple"] = {
-            icon = "",
-            color = "#A2AAAD",
-            cterm_color = "248",
-            name = "Apple",
-        },
-    },
+	-- your personal icons can go here (to override)
+	-- you can specify color or cterm_color instead of specifying both of them
+	-- DevIcon will be appended to `name`
+	override = {
+		zsh = {
+			icon = "",
+			color = "#428850",
+			cterm_color = "65",
+			name = "Zsh"
+		}
+	},
+	-- globally enable different highlight colors per icon (default to true)
+	-- if set to false all icons will have the default icon's color
+	color_icons = true,
+	-- globally enable default icons (default to false)
+	-- will get overriden by `get_icons` option
+	default = true,
+	-- globally enable "strict" selection of icons - icon will be looked up in
+	-- different tables, first by filename, and if not found by extension; this
+	-- prevents cases when file doesn't have any extension but still gets some icon
+	-- because its name happened to match some extension (default to false)
+	strict = true,
+	-- set the light or dark variant manually, instead of relying on `background`
+	-- (default to nil)
+	variant = "light|dark",
+	-- override blend value for all highlight groups :h highlight-blend.
+	-- setting this value to `0` will make all icons opaque. in practice this means
+	-- that icons width will not be affected by pumblend option (see issue #608)
+	-- (default to nil)
+	blend = 0,
+	-- same as `override` but specifically for overrides by filename
+	-- takes effect when `strict` is true
+	override_by_filename = {
+		[".gitignore"] = {
+			icon = "",
+			color = "#f1502f",
+			name = "Gitignore"
+		}
+	},
+	-- same as `override` but specifically for overrides by extension
+	-- takes effect when `strict` is true
+	override_by_extension = {
+		["log"] = {
+			icon = "",
+			color = "#81e043",
+			name = "Log"
+		}
+	},
+	-- same as `override` but specifically for operating system
+	-- takes effect when `strict` is true
+	override_by_operating_system = {
+		["apple"] = {
+			icon = "",
+			color = "#A2AAAD",
+			cterm_color = "248",
+			name = "Apple",
+		},
+	},
 }
 
 local opts = { noremap = true, silent = true }

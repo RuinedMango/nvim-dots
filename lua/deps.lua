@@ -3,7 +3,7 @@ local Plug = vim.fn['plug#']
 
 vim.call('plug#begin')
 Plug('bluz71/vim-moonfly-colors', { ['as'] = 'moonfly' })
-Plug('nvimdev/dashboard-nvim')
+Plug('CWood-sdf/spaceport.nvim')
 Plug('lewis6991/gitsigns.nvim')
 Plug('glepnir/galaxyline.nvim', { ['branch'] = 'main' })
 Plug('romgrk/barbar.nvim')

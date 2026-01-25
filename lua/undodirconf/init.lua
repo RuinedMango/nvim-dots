@@ -3,7 +3,7 @@ local undodir = vim.fn.expand("~/.undodir") -- expands ~ to full home path
 
 -- Create the directory if it doesn't exist (recursive, cross-platform)
 if vim.fn.isdirectory(undodir) == 0 then
-    vim.fn.mkdir(undodir, "p") -- "p" = create parents if needed
+	vim.fn.mkdir(undodir, "p") -- "p" = create parents if needed
 end
 
 -- Now set the options
