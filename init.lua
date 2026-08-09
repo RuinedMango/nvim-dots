@@ -14,6 +14,7 @@ require 'visualconf'
 require 'autopairconf'
 require 'leapconf'
 
+
 local autoCommands = {
 	open_folds = {
 		{ "BufReadPost,FileReadPost", "*", "normal zR" }
@@ -21,13 +22,23 @@ local autoCommands = {
 	save_format = {
 		{ 'BufWritePre', '*', 'lua vim.lsp.buf.format()' }
 	},
+	spaceport_enter = {
+		{ 'VimEnter', '*', function()
+			vim.bo.buflisted = false
+			vim.cmd('Spaceport')
+			local ok, _ = pcall(vim.api.nvim_buf_delete, 1, { unload = false })
+			if not ok then
+				return
+			end
+		end }
+	},
 	treesitter_start = {
-		{ 'FileType', '*', function(ev)
+		{ 'FileType', '*', function(lang)
 			if vim.bo.filetype == 'oil' then
 				return
 			end
 
-			local ok, _ = pcall(vim.treesitter.get_parser, 0, lang)
+			local ok, _ = pcall(vim.treesitter.get_parser(), 0, lang)
 			if not ok then return end
 
 			vim.treesitter.start()

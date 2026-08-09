@@ -60,7 +60,7 @@ require('spaceport').setup({
 			config = {
 				style = "lite",
 				gradient = {
-					{ start = "#ff0000", stop = "#990000", dir = "left" },
+					{ start = "#ff00ff", stop = "#990000", dir = "left" },
 				},
 			},
 		},

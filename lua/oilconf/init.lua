@@ -13,7 +13,7 @@ require("oil").setup({
 	-- Buffer-local options to use for oil buffers
 	buf_options = {
 		buflisted = false,
-		bufhidden = "hide",
+		bufhidden = "delete",
 	},
 	-- Window-local options to use for oil buffers
 	win_options = {
@@ -36,7 +36,7 @@ require("oil").setup({
 	-- Oil will automatically delete hidden buffers after this delay
 	-- You can set the delay to false to disable cleanup entirely
 	-- Note that the cleanup process only starts when none of the oil buffers are currently displayed
-	cleanup_delay_ms = 2000,
+	cleanup_delay_ms = 100,
 	lsp_file_methods = {
 		-- Enable or disable LSP file operations
 		enabled = true,
