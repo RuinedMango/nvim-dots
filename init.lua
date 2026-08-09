@@ -38,10 +38,8 @@ local autoCommands = {
 				return
 			end
 
-			local ok, _ = pcall(vim.treesitter.get_parser(), 0, lang)
-			if not ok then return end
-
-			vim.treesitter.start()
+			local success, _ = pcall(vim.treesitter.start)
+			if not success then return end
 			vim.wo[0][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
 			vim.wo[0][0].foldmethod = 'expr'
 			vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
