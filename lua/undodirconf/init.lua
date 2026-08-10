@@ -7,5 +7,5 @@ if vim.fn.isdirectory(undodir) == 0 then
 end
 
 -- Now set the options
-vim.opt.undodir  = undodir
+vim.opt.undodir = undodir
 vim.opt.undofile = true -- enable persistent undo

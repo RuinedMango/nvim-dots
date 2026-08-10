@@ -1,9 +1,11 @@
+local capabilities = require("blink.cmp").get_lsp_capabilities()
+
+vim.lsp.config("*", {
+	capabilities = capabilities,
+})
 require("mason").setup({ ---@since 1.0.0
 	-- The directory in which to install packages.
-	install_root_dir = vim.fs.joinpath(
-		vim.fn.stdpath("data"),
-		"mason"
-	),
+	install_root_dir = vim.fs.joinpath(vim.fn.stdpath("data"), "mason"),
 
 	---@since 1.0.0
 	-- Where Mason should put its bin location in your PATH. Can be one of:
@@ -138,7 +140,7 @@ require("mason").setup({ ---@since 1.0.0
 			-- Keymap to toggle the help view
 			toggle_help = "g?",
 		},
-	}
+	},
 })
 require("mason-lspconfig").setup({
 	-- A list of servers to automatically install if they're not already installed. Example: { "rust_analyzer@nightly", "lua_ls" }
@@ -165,5 +167,5 @@ require("mason-lspconfig").setup({
 	automatic_enable = true,
 })
 require("mason-nvim-dap").setup({
-	automatic_installation = true
+	automatic_installation = true,
 })

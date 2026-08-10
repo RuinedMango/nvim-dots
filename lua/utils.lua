@@ -10,25 +10,33 @@ function Utils.nvim_create_augroups(definitions)
 
 		for _, def in ipairs(definition) do
 			-- def is { events, pattern, command_or_callback, opts? }
-			local events  = def[1]
+			local events = def[1]
 			local pattern = def[2]
-			local action  = def[3]
-			local opts    = def[4] or {}
+			local action = def[3]
+			local opts = def[4] or {}
 
 			if type(action) == "function" then
 				-- create with callback so we get args table
-				api.nvim_create_autocmd(vim.split(events, ","), vim.tbl_extend("force", {
-					group = augroup,
-					pattern = pattern,
-					callback = function(ev) action(ev) end,
-				}, opts))
+				api.nvim_create_autocmd(
+					vim.split(events, ","),
+					vim.tbl_extend("force", {
+						group = augroup,
+						pattern = pattern,
+						callback = function(ev)
+							action(ev)
+						end,
+					}, opts)
+				)
 			else
 				-- treat as plain command string (legacy)
-				api.nvim_create_autocmd(vim.split(events, ","), vim.tbl_extend("force", {
-					group = augroup,
-					pattern = pattern,
-					command = action, -- string
-				}, opts))
+				api.nvim_create_autocmd(
+					vim.split(events, ","),
+					vim.tbl_extend("force", {
+						group = augroup,
+						pattern = pattern,
+						command = action, -- string
+					}, opts)
+				)
 			end
 		end
 	end

@@ -1,55 +1,67 @@
 local vim = vim
-local Plug = vim.fn['plug#']
+local Plug = vim.fn["plug#"]
 
-vim.call('plug#begin')
-Plug('bluz71/vim-moonfly-colors', { ['as'] = 'moonfly' })
-Plug('CWood-sdf/spaceport.nvim')
-Plug('lewis6991/gitsigns.nvim')
-Plug('nvim-lualine/lualine.nvim')
-Plug('romgrk/barbar.nvim')
-Plug('rcarriga/nvim-notify')
-Plug('nvim-tree/nvim-web-devicons')
+vim.call("plug#begin")
+Plug("bluz71/vim-moonfly-colors", { ["as"] = "moonfly" })
+Plug("CWood-sdf/spaceport.nvim")
+Plug("nvim-lualine/lualine.nvim")
+Plug("romgrk/barbar.nvim")
+Plug("rcarriga/nvim-notify")
+Plug("nvim-tree/nvim-web-devicons")
 
-Plug('junegunn/fzf', {
-	['do'] = function()
-		vim.fn['fzf#install']()
-	end
+Plug("lewis6991/gitsigns.nvim")
+Plug("tpope/vim-fugitive")
+
+Plug("junegunn/fzf", {
+	["do"] = function()
+		vim.fn["fzf#install"]()
+	end,
 })
-Plug('ibhagwan/fzf-lua')
+Plug("ibhagwan/fzf-lua")
+Plug("ThePrimeagen/harpoon", { ["branch"] = "harpoon2" })
+Plug("https://codeberg.org/andyg/leap.nvim.git")
 
-Plug('https://codeberg.org/andyg/leap.nvim.git')
-Plug('XXiaoA/atone.nvim')
-Plug('smoka7/multicursors.nvim')
+Plug("stevearc/oil.nvim")
+Plug("JezerM/oil-lsp-diagnostics.nvim")
+Plug("malewicz1337/oil-git.nvim")
 
-Plug('tpope/vim-fugitive')
+Plug("XXiaoA/atone.nvim")
+Plug("smoka7/multicursors.nvim")
+Plug("altermo/ultimate-autopair.nvim")
+Plug("kylechui/nvim-surround")
 
-Plug('stevearc/oil.nvim')
-Plug('JezerM/oil-lsp-diagnostics.nvim')
-Plug('malewicz1337/oil-git.nvim')
+Plug("nvim-lua/plenary.nvim")
+Plug("nvimtools/hydra.nvim")
+Plug("folke/which-key.nvim")
+Plug("Zeioth/hot-reload.nvim")
 
-Plug('altermo/ultimate-autopair.nvim')
-Plug('kylechui/nvim-surround')
+Plug("saghen/blink.lib")
+Plug("saghen/blink.cmp")
+Plug("rafamadriz/friendly-snippets")
 
-Plug('nvim-lua/plenary.nvim')
-Plug('nvimtools/hydra.nvim')
-
-Plug('Zeioth/hot-reload.nvim')
-
-Plug('ThePrimeagen/harpoon', { ['branch'] = 'harpoon2' })
-
-Plug('nvim-treesitter/nvim-treesitter', {
-	['do'] = function()
-		vim.cmd('TSUpdate')
-	end
+Plug("nvim-treesitter/nvim-treesitter", {
+	["do"] = function()
+		vim.cmd("TSUpdate")
+	end,
 })
-Plug('nvim-treesitter/nvim-treesitter-textobjects', { ['branch'] = 'main' })
-Plug('nvim-treesitter/nvim-treesitter-context')
-Plug('williamboman/mason.nvim')
-Plug('williamboman/mason-lspconfig.nvim')
-Plug('jay-babu/mason-nvim-dap.nvim')
-Plug('neovim/nvim-lspconfig')
-Plug('mfussenegger/nvim-dap')
-Plug('theHamsta/nvim-dap-virtual-text')
+Plug("nvim-treesitter/nvim-treesitter-textobjects", { ["branch"] = "main" })
+Plug("nvim-treesitter/nvim-treesitter-context")
 
-Plug('filipdutescu/renamer.nvim')
-vim.call('plug#end')
+Plug("williamboman/mason.nvim")
+Plug("williamboman/mason-lspconfig.nvim")
+Plug("jay-babu/mason-nvim-dap.nvim")
+Plug("neovim/nvim-lspconfig")
+Plug("mfussenegger/nvim-dap")
+Plug("theHamsta/nvim-dap-virtual-text")
+Plug("filipdutescu/renamer.nvim")
+
+Plug("folke/trouble.nvim")
+
+Plug("akinsho/toggleterm.nvim")
+
+Plug("stevearc/conform.nvim")
+
+Plug("rmagatti/auto-session")
+
+Plug("folke/todo-comments.nvim")
+vim.call("plug#end")

@@ -1,11 +1,9 @@
-local o = vim.o
 local cmd = vim.cmd
 local map = vim.api.nvim_set_keymap
-require 'visualconf.lualine'
+require("visualconf.lualine")
+require("visualconf.cmp")
 
-cmd('colorscheme moonfly')
-
-o.completeopt = "menuone,noinsert,fuzzy"
+cmd("colorscheme moonfly")
 
 if vim.g.neovide then
 	vim.o.guifont = "Hack Nerd Font:h14" -- text below applies for VimScript
@@ -22,11 +20,15 @@ vim.opt.number = true
 
 vim.opt.foldenable = false
 
-require('barbar').setup({
-	exclude_ft = { 'oil', 'spaceport' }
+require("which-key").setup({})
+
+require("barbar").setup({
+	exclude_ft = { "oil", "spaceport" },
 })
 
-require('spaceport').setup({
+require("todo-comments").setup({})
+
+require("spaceport").setup({
 
 	-- This prevents the same directory from being repeated multiple times in the recents section
 	-- For example, I have replaceDirs set to { {"~/projects", "_" } } so that ~/projects is not repeated a ton
@@ -41,7 +43,7 @@ require('spaceport').setup({
 	replaceHome = true,
 
 	-- What to do when entering a directory, personally I use "Oil .", but Ex is preinstalled with neovim
-	projectEntry = "Oil .",
+	projectEntry = "RestoreOrOil",
 
 	-- The farthest back in time that directories should be shown
 	-- I personally use "yesterday" so that there aren't millions of directories on the screen.
@@ -87,7 +89,7 @@ require('spaceport').setup({
 	logPreserveHours = 24,
 })
 
-require('nvim-web-devicons').setup {
+require("nvim-web-devicons").setup({
 	-- your personal icons can go here (to override)
 	-- you can specify color or cterm_color instead of specifying both of them
 	-- DevIcon will be appended to `name`
@@ -96,8 +98,8 @@ require('nvim-web-devicons').setup {
 			icon = "",
 			color = "#428850",
 			cterm_color = "65",
-			name = "Zsh"
-		}
+			name = "Zsh",
+		},
 	},
 	-- globally enable different highlight colors per icon (default to true)
 	-- if set to false all icons will have the default icon's color
@@ -124,8 +126,8 @@ require('nvim-web-devicons').setup {
 		[".gitignore"] = {
 			icon = "",
 			color = "#f1502f",
-			name = "Gitignore"
-		}
+			name = "Gitignore",
+		},
 	},
 	-- same as `override` but specifically for overrides by extension
 	-- takes effect when `strict` is true
@@ -133,8 +135,8 @@ require('nvim-web-devicons').setup {
 		["log"] = {
 			icon = "",
 			color = "#81e043",
-			name = "Log"
-		}
+			name = "Log",
+		},
 	},
 	-- same as `override` but specifically for operating system
 	-- takes effect when `strict` is true
@@ -146,38 +148,38 @@ require('nvim-web-devicons').setup {
 			name = "Apple",
 		},
 	},
-}
+})
 
 local opts = { noremap = true, silent = true }
 -- Move to previous/next
-map('n', '<A-,>', '<Cmd>BufferPrevious<CR>', opts)
-map('n', '<A-.>', '<Cmd>BufferNext<CR>', opts)
+map("n", "<A-,>", "<Cmd>BufferPrevious<CR>", opts)
+map("n", "<A-.>", "<Cmd>BufferNext<CR>", opts)
 
 -- Re-order to previous/next
-map('n', '<A-<>', '<Cmd>BufferMovePrevious<CR>', opts)
-map('n', '<A->>', '<Cmd>BufferMoveNext<CR>', opts)
+map("n", "<A-<>", "<Cmd>BufferMovePrevious<CR>", opts)
+map("n", "<A->>", "<Cmd>BufferMoveNext<CR>", opts)
 
 -- Goto buffer in position...
-map('n', '<A-1>', '<Cmd>BufferGoto 1<CR>', opts)
-map('n', '<A-2>', '<Cmd>BufferGoto 2<CR>', opts)
-map('n', '<A-3>', '<Cmd>BufferGoto 3<CR>', opts)
-map('n', '<A-4>', '<Cmd>BufferGoto 4<CR>', opts)
-map('n', '<A-5>', '<Cmd>BufferGoto 5<CR>', opts)
-map('n', '<A-6>', '<Cmd>BufferGoto 6<CR>', opts)
-map('n', '<A-7>', '<Cmd>BufferGoto 7<CR>', opts)
-map('n', '<A-8>', '<Cmd>BufferGoto 8<CR>', opts)
-map('n', '<A-9>', '<Cmd>BufferGoto 9<CR>', opts)
-map('n', '<A-0>', '<Cmd>BufferLast<CR>', opts)
+map("n", "<A-1>", "<Cmd>BufferGoto 1<CR>", opts)
+map("n", "<A-2>", "<Cmd>BufferGoto 2<CR>", opts)
+map("n", "<A-3>", "<Cmd>BufferGoto 3<CR>", opts)
+map("n", "<A-4>", "<Cmd>BufferGoto 4<CR>", opts)
+map("n", "<A-5>", "<Cmd>BufferGoto 5<CR>", opts)
+map("n", "<A-6>", "<Cmd>BufferGoto 6<CR>", opts)
+map("n", "<A-7>", "<Cmd>BufferGoto 7<CR>", opts)
+map("n", "<A-8>", "<Cmd>BufferGoto 8<CR>", opts)
+map("n", "<A-9>", "<Cmd>BufferGoto 9<CR>", opts)
+map("n", "<A-0>", "<Cmd>BufferLast<CR>", opts)
 
 -- Pin/unpin buffer
-map('n', '<A-p>', '<Cmd>BufferPin<CR>', opts)
+map("n", "<A-p>", "<Cmd>BufferPin<CR>", opts)
 
 -- Goto pinned/unpinned buffer
 --                 :BufferGotoPinned
 --                 :BufferGotoUnpinned
 
 -- Close buffer
-map('n', '<A-c>', '<Cmd>BufferClose<CR>', opts)
+map("n", "<A-c>", "<Cmd>BufferClose<CR>", opts)
 
 -- Wipeout buffer
 --                 :BufferWipeout
@@ -190,12 +192,12 @@ map('n', '<A-c>', '<Cmd>BufferClose<CR>', opts)
 --                 :BufferCloseBuffersRight
 
 -- Magic buffer-picking mode
-map('n', '<C-p>', '<Cmd>BufferPick<CR>', opts)
-map('n', '<C-s-p>', '<Cmd>BufferPickDelete<CR>', opts)
+map("n", "<C-p>", "<Cmd>BufferPick<CR>", opts)
+map("n", "<C-s-p>", "<Cmd>BufferPickDelete<CR>", opts)
 
 -- Sort automatically by...
-map('n', '<Space>bb', '<Cmd>BufferOrderByBufferNumber<CR>', opts)
-map('n', '<Space>bn', '<Cmd>BufferOrderByName<CR>', opts)
-map('n', '<Space>bd', '<Cmd>BufferOrderByDirectory<CR>', opts)
-map('n', '<Space>bl', '<Cmd>BufferOrderByLanguage<CR>', opts)
-map('n', '<Space>bw', '<Cmd>BufferOrderByWindowNumber<CR>', opts)
+map("n", "<Space>bb", "<Cmd>BufferOrderByBufferNumber<CR>", opts)
+map("n", "<Space>bn", "<Cmd>BufferOrderByName<CR>", opts)
+map("n", "<Space>bd", "<Cmd>BufferOrderByDirectory<CR>", opts)
+map("n", "<Space>bl", "<Cmd>BufferOrderByLanguage<CR>", opts)
+map("n", "<Space>bw", "<Cmd>BufferOrderByWindowNumber<CR>", opts)
