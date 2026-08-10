@@ -24,5 +24,7 @@ require('hot-reload').setup({
 	},
 	reload_callback = function()
 		vim.cmd('source %')
+		vim.cmd(':silent! colorscheme moonfly')
+		vim.cmd(':silent! doautocmd ColorScheme')
 	end
 })

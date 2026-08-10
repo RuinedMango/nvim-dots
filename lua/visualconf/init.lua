@@ -5,15 +5,6 @@ require 'visualconf.lualine'
 
 cmd('colorscheme moonfly')
 
-cmd('set tabstop=4')
-cmd('set shiftwidth=4')
-
-cmd('set number')
-
-cmd('set nowrap')
-
-cmd('set foldlevelstart=99')
-
 o.completeopt = "menuone,noinsert,fuzzy"
 
 if vim.g.neovide then
@@ -23,6 +14,13 @@ if vim.g.neovide then
 end
 
 vim.g.barbar_auto_setup = false
+
+vim.opt.tabstop = 4
+vim.opt.shiftwidth = 4
+vim.opt.wrap = false
+vim.opt.number = true
+
+vim.opt.foldenable = false
 
 require('barbar').setup({
 	exclude_ft = { 'oil', 'spaceport' }
