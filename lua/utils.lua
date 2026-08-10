@@ -1,10 +1,10 @@
 local vim = vim
 local api = vim.api
 
-utils = {}
+Utils = {}
 -- function to create a list of commands and convert them to autocommands
 -------- This function is taken from https://github.com/norcalli/nvim_utils
-function utils.nvim_create_augroups(definitions)
+function Utils.nvim_create_augroups(definitions)
 	for group_name, definition in pairs(definitions) do
 		local augroup = api.nvim_create_augroup(group_name, { clear = true })
 

@@ -24,10 +24,22 @@ local autoCommands = {
 	open_folds = {
 		{ "BufReadPost,FileReadPost", "*", "normal zR" }
 	},
+	hide_tabline = {
+		{ 'FileType', '*', function()
+			vim.opt.showtabline = 2
+			if vim.bo.filetype == 'oil' then
+				vim.opt.showtabline = 1
+				return
+			end
+			if vim.bo.filetype == 'spaceport' then
+				vim.opt.showtabline = 1
+				return
+			end
+		end }
+	},
 	spaceport_enter = {
-		{ 'VimEnter', '*', function()
+		{ 'User', 'SpaceportDone', function()
 			vim.bo.buflisted = false
-			vim.cmd('Spaceport')
 			local success, _ = pcall(vim.api.nvim_buf_delete, 1, { unload = false })
 			if not success then
 				return
@@ -76,7 +88,7 @@ local autoCommands = {
 	}
 }
 
-utils.nvim_create_augroups(autoCommands)
+Utils.nvim_create_augroups(autoCommands)
 
 g.no_plugin_maps = true
 
