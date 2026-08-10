@@ -25,7 +25,7 @@ local autoCommands = {
 		{ "BufReadPost,FileReadPost", "*", "normal zR" }
 	},
 	save_format = {
-		{ 'BufWritePre', '*', 'lua vim.lsp.buf.format()' }
+		{ 'BufWritePre', '*', 'lua pcall(vim.lsp.buf.format)' }
 	},
 	spaceport_enter = {
 		{ 'VimEnter', '*', function()
