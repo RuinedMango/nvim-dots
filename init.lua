@@ -25,7 +25,7 @@ local autoCommands = {
 		{ "BufReadPost,FileReadPost", "*", "normal zR" }
 	},
 	hide_tabline = {
-		{ 'FileType', '*', function()
+		{ 'BufEnter', '*', function()
 			vim.opt.showtabline = 2
 			if vim.bo.filetype == 'oil' then
 				vim.opt.showtabline = 1
@@ -38,7 +38,12 @@ local autoCommands = {
 		end }
 	},
 	spaceport_enter = {
-		{ 'User', 'SpaceportDone', function()
+		{ 'User', 'SpaceportEnter', function()
+			vim.opt.showtabline = 1
+		end }
+	},
+	spaceport_leave = {
+		{ 'User', 'SpaceportDonePre', function()
 			vim.bo.buflisted = false
 			local success, _ = pcall(vim.api.nvim_buf_delete, 1, { unload = false })
 			if not success then
