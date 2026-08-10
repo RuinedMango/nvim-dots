@@ -13,6 +13,11 @@ require 'masonconf'
 require 'visualconf'
 require 'autopairconf'
 require 'leapconf'
+require 'multicursorconf'
+require 'renamerconf'
+require 'dapconf'
+require 'hotreloadconf'
+require 'notifyconf'
 
 
 local autoCommands = {
@@ -26,14 +31,14 @@ local autoCommands = {
 		{ 'VimEnter', '*', function()
 			vim.bo.buflisted = false
 			vim.cmd('Spaceport')
-			local ok, _ = pcall(vim.api.nvim_buf_delete, 1, { unload = false })
-			if not ok then
+			local success, _ = pcall(vim.api.nvim_buf_delete, 1, { unload = false })
+			if not success then
 				return
 			end
 		end }
 	},
 	treesitter_start = {
-		{ 'FileType', '*', function(lang)
+		{ 'FileType', '*', function()
 			if vim.bo.filetype == 'oil' then
 				return
 			end

@@ -164,3 +164,6 @@ require("mason-lspconfig").setup({
 	---@type boolean | string[] | { exclude: string[] }
 	automatic_enable = true,
 })
+require("mason-nvim-dap").setup({
+	automatic_installation = true
+})

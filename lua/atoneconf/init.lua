@@ -19,7 +19,7 @@ require("atone").setup({
 	-- only works for buffer whose buftype is <empty>
 	auto_attach = {
 		enabled = true,
-		excluded_ft = { "oil" },
+		excluded_ft = { "oil", "spaceport" },
 	},
 	keymaps = {
 		tree = {

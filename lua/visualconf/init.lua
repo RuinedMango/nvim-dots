@@ -1,6 +1,7 @@
 local o = vim.o
 local cmd = vim.cmd
 local map = vim.api.nvim_set_keymap
+require 'visualconf.lualine'
 
 cmd('colorscheme moonfly')
 
