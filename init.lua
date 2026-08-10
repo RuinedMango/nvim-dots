@@ -24,9 +24,6 @@ local autoCommands = {
 	open_folds = {
 		{ "BufReadPost,FileReadPost", "*", "normal zR" }
 	},
-	save_format = {
-		{ 'BufWritePre', '*', 'lua pcall(vim.lsp.buf.format)' }
-	},
 	spaceport_enter = {
 		{ 'VimEnter', '*', function()
 			vim.bo.buflisted = false
