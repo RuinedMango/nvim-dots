@@ -1,15 +1,17 @@
 local cmd = vim.cmd
 local map = vim.api.nvim_set_keymap
-require("visualconf.lualine")
-require("visualconf.cmp")
 
-cmd("colorscheme moonfly")
+vim.opt.termguicolors = true
 
+cmd.colorscheme("tokyonight-night")
 if vim.g.neovide then
-	vim.o.guifont = "Hack Nerd Font:h14" -- text below applies for VimScript
+	vim.o.guifont = "ShureTechMono Nerd Font:h14" -- text below applies for VimScript
 	vim.g.neovide_cursor_vfx_mode = "railgun"
 	vim.g.neovide_fullscreen = true
+	vim.g.neovide_normal_opacity = 0.8
 end
+
+vim.o.winborder = "rounded"
 
 vim.g.barbar_auto_setup = false
 
@@ -21,10 +23,6 @@ vim.opt.number = true
 vim.opt.foldenable = false
 
 require("which-key").setup({})
-
-require("barbar").setup({
-	exclude_ft = { "oil", "spaceport" },
-})
 
 require("todo-comments").setup({})
 
@@ -201,3 +199,7 @@ map("n", "<Space>bn", "<Cmd>BufferOrderByName<CR>", opts)
 map("n", "<Space>bd", "<Cmd>BufferOrderByDirectory<CR>", opts)
 map("n", "<Space>bl", "<Cmd>BufferOrderByLanguage<CR>", opts)
 map("n", "<Space>bw", "<Cmd>BufferOrderByWindowNumber<CR>", opts)
+
+require("visualconf.lualine")
+require("visualconf.bufferline")
+require("visualconf.cmp")

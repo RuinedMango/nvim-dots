@@ -7,6 +7,7 @@ require("hot-reload").setup({
 		lua_dir .. "hotreloadconf/init.lua",
 		lua_dir .. "visualconf/init.lua",
 		lua_dir .. "visualconf/lualine/init.lua",
+		lua_dir .. "visualconf/bufferline/init.lua",
 		lua_dir .. "visualconf/cmp/init.lua",
 		lua_dir .. "notifyconf/init.lua",
 		lua_dir .. "atoneconf/init.lua",

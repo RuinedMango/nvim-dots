@@ -31,7 +31,6 @@ cmp.setup({
 			"fallback",
 		},
 	},
-
 	completion = {
 		accept = {
 			auto_brackets = {
@@ -39,27 +38,35 @@ cmp.setup({
 			},
 		},
 
+		ghost_text = { enabled = true },
+
 		menu = {
-			border = "rounded",
+			border = nil,
 		},
 
 		documentation = {
 			auto_show = true,
 			window = {
-				border = "rounded",
+				border = nil,
 			},
 		},
+		list = { selection = { preselect = true, auto_insert = false } },
 	},
-
 	sources = {
 		default = {
 			"lsp",
 			"path",
 			"buffer",
+			"snippets",
 		},
 	},
-
 	signature = {
 		enabled = true,
+		trigger = {
+			show_on_keyword = true,
+		},
+		window = {
+			border = nil,
+		},
 	},
 })

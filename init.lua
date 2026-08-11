@@ -3,6 +3,7 @@ require("utils")
 
 local g = vim.g
 
+require("visualconf")
 require("gitconf")
 require("oilconf")
 require("atoneconf")
@@ -10,7 +11,6 @@ require("undodirconf")
 require("harpoonconf")
 require("surroundconf")
 require("masonconf")
-require("visualconf")
 require("autopairconf")
 require("leapconf")
 require("multicursorconf")
@@ -82,16 +82,6 @@ local autoCommands = {
 				vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
 				vim.wo[0][0].foldmethod = "expr"
 				vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-			end,
-		},
-	},
-	lsp_start = {
-		{
-			"LspAttach",
-			"*",
-			function(args)
-				local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
-				_ = client
 			end,
 		},
 	},

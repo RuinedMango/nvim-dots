@@ -2,10 +2,10 @@ local vim = vim
 local Plug = vim.fn["plug#"]
 
 vim.call("plug#begin")
-Plug("bluz71/vim-moonfly-colors", { ["as"] = "moonfly" })
+Plug("folke/tokyonight.nvim")
 Plug("CWood-sdf/spaceport.nvim")
 Plug("nvim-lualine/lualine.nvim")
-Plug("romgrk/barbar.nvim")
+Plug("akinsho/bufferline.nvim")
 Plug("rcarriga/nvim-notify")
 Plug("nvim-tree/nvim-web-devicons")
 
