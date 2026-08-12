@@ -3,7 +3,7 @@ local api = vim.api
 
 Utils = {}
 -------- This function is taken from https://github.com/norcalli/nvim_utils
-function Utils.nvim_create_augroups(definitions)
+function Utils.create_augroups(definitions)
 	for group_name, definition in pairs(definitions) do
 		local augroup = api.nvim_create_augroup(group_name, { clear = true })
 
@@ -36,4 +36,12 @@ function Utils.nvim_create_augroups(definitions)
 			end
 		end
 	end
+end
+
+function Utils.map(mode, lhs, rhs, desc, opts)
+	opts = opts or {}
+	opts.desc = desc
+	opts.silent = opts.silent ~= false
+
+	vim.keymap.set(mode, lhs, rhs, opts)
 end

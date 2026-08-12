@@ -26,10 +26,17 @@ require("hot-reload").setup({
 		lua_dir .. "termconf/init.lua",
 		lua_dir .. "conformconf/init.lua",
 		lua_dir .. "sessionconf/init.lua",
+		lua_dir .. "pomoconf/init.lua",
+		lua_dir .. "keybindconf/init.lua",
+		lua_dir .. "keybindconf/buffer.lua",
+		lua_dir .. "keybindconf/time.lua",
+		lua_dir .. "keybindconf/git.lua",
+		lua_dir .. "keybindconf/cairn.lua",
+		lua_dir .. "keybindconf/multicursor.lua",
 	},
 	reload_callback = function()
 		vim.cmd("source %")
-		vim.cmd(":silent! colorscheme moonfly")
+		vim.cmd(":silent! colorscheme tokyonight-night")
 		vim.cmd(":silent! doautocmd ColorScheme")
 	end,
 })

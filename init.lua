@@ -8,7 +8,7 @@ require("gitconf")
 require("oilconf")
 require("atoneconf")
 require("undodirconf")
-require("harpoonconf")
+require("cairnconf")
 require("surroundconf")
 require("masonconf")
 require("autopairconf")
@@ -22,6 +22,8 @@ require("troubleconf")
 require("termconf")
 require("conformconf")
 require("sessionconf")
+require("pomoconf")
+require("keybindconf")
 
 local autoCommands = {
 	open_folds = {
@@ -87,7 +89,7 @@ local autoCommands = {
 	},
 }
 
-Utils.nvim_create_augroups(autoCommands)
+Utils.create_augroups(autoCommands)
 
 g.no_plugin_maps = true
 

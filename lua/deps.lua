@@ -18,7 +18,7 @@ Plug("junegunn/fzf", {
 	end,
 })
 Plug("ibhagwan/fzf-lua")
-Plug("ThePrimeagen/harpoon", { ["branch"] = "harpoon2" })
+Plug("GooseRooster/cairn.nvim")
 Plug("https://codeberg.org/andyg/leap.nvim.git")
 
 Plug("stevearc/oil.nvim")
@@ -34,6 +34,8 @@ Plug("nvim-lua/plenary.nvim")
 Plug("nvimtools/hydra.nvim")
 Plug("folke/which-key.nvim")
 Plug("Zeioth/hot-reload.nvim")
+Plug("epwalsh/pomo.nvim")
+Plug("reybits/scratch.nvim")
 
 Plug("saghen/blink.lib")
 Plug("saghen/blink.cmp")
