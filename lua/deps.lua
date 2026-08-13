@@ -34,7 +34,7 @@ Plug("nvim-lua/plenary.nvim")
 Plug("nvimtools/hydra.nvim")
 Plug("folke/which-key.nvim")
 Plug("Zeioth/hot-reload.nvim")
-Plug("epwalsh/pomo.nvim")
+Plug("A-raj468/pomo.nvim")
 Plug("reybits/scratch.nvim")
 
 Plug("saghen/blink.lib")

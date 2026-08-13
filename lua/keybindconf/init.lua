@@ -8,6 +8,14 @@ wk.add({
 	{ "<leader>g", group = "Git" },
 	{ "<leader>c", group = "Cairn" },
 	{ "<leader>m", group = "MultiCursor" },
+	{ "<leader>f", group = "Find" },
+	{ "<leader>o", group = "Directory" },
+	{ "<leader>r", group = "Rename" },
+	{ "<leader>l", group = "LSP" },
+	{ "<leader>d", group = "DAP" },
+	{ "<leader>F", group = "Code formatting" },
+	{ "<leader>s", group = "Scratch" },
+	{ "<leader>T", group = "Terminal" },
 })
 
 require("keybindconf.buffer")
@@ -15,3 +23,11 @@ require("keybindconf.time")
 require("keybindconf.git")
 require("keybindconf.cairn")
 require("keybindconf.multicursor")
+require("keybindconf.fzf")
+require("keybindconf.oil")
+require("keybindconf.renamer")
+require("keybindconf.lsp")
+require("keybindconf.dap")
+require("keybindconf.conform")
+require("keybindconf.scratch")
+require("keybindconf.terminal")

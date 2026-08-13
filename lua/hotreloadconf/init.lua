@@ -33,6 +33,14 @@ require("hot-reload").setup({
 		lua_dir .. "keybindconf/git.lua",
 		lua_dir .. "keybindconf/cairn.lua",
 		lua_dir .. "keybindconf/multicursor.lua",
+		lua_dir .. "keybindconf/fzf.lua",
+		lua_dir .. "keybindconf/oil.lua",
+		lua_dir .. "keybindconf/renamer.lua",
+		lua_dir .. "keybindconf/lsp.lua",
+		lua_dir .. "keybindconf/dap.lua",
+		lua_dir .. "keybindconf/conform.lua",
+		lua_dir .. "keybindconf/scratch.lua",
+		lua_dir .. "keybindconf/terminal.lua",
 	},
 	reload_callback = function()
 		vim.cmd("source %")

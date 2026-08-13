@@ -167,6 +167,7 @@ require("mason-lspconfig").setup({
 	automatic_enable = true,
 })
 require("mason-nvim-dap").setup({
-	automatic_installation = true,
+	automatic_installation = false,
 	ensure_installed = {},
+	handlers = {},
 })
