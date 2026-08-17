@@ -7,7 +7,7 @@ if vim.g.neovide then
 	vim.o.guifont = "ShureTechMono Nerd Font:h14" -- text below applies for VimScript
 	vim.g.neovide_cursor_vfx_mode = "railgun"
 	vim.g.neovide_fullscreen = true
-	vim.g.neovide_normal_opacity = 0.8
+	vim.g.neovide_normal_opacity = 1
 end
 
 vim.o.winborder = "rounded"

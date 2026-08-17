@@ -5,9 +5,21 @@ auto_session.setup({})
 local function restore_or_oil()
 	local cwd = vim.fn.getcwd()
 
-	local encoded = cwd:gsub("%%", "%%25"):gsub("/", "%%2F"):gsub("%.", "%%2E")
+	local encoded = cwd
+		:gsub("%%", "%%25")
+		:gsub("%.", "%%2E")
 
-	local session_file = vim.fn.stdpath("data") .. "/sessions/" .. encoded .. ".vim"
+	if vim.fn.has("win32") == 1 then
+		encoded = encoded
+			:gsub(":", "%%3A")
+			:gsub("\\", "%%5C")
+			:gsub("/", "%%2F")
+	else
+		encoded = encoded:gsub("/", "%%2F")
+	end
+
+	local session_file =
+		vim.fn.stdpath("data") .. "/sessions/" .. encoded .. ".vim"
 
 	if vim.fn.filereadable(session_file) == 1 then
 		vim.cmd("AutoSession restore")
