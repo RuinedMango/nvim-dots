@@ -125,6 +125,11 @@ end
 
 function M.cleanup()
 	pcall(vim.api.nvim_del_augroup_by_name, "IdeJava")
+	for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
+		for _, lhs in ipairs({ "<leader>jo", "<leader>jd", "<leader>jn", "<leader>jt", "<leader>jb", "<leader>jr" }) do
+			pcall(vim.api.nvim_buf_del_keymap, bufnr, "n", lhs)
+		end
+	end
 end
 
 return M

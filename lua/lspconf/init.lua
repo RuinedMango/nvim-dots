@@ -6,7 +6,10 @@ local function newest_jdk()
 	for _, dir in ipairs(vim.fn.glob("/usr/lib/jvm/*", false, true)) do
 		local release = vim.fs.joinpath(dir, "release")
 		if vim.fn.filereadable(release) == 1 then
-			local major = tonumber((vim.fn.readfile(release)[1] or ""):match('^JAVA_VERSION="(%d+)'))
+			local major
+			for _, line in ipairs(vim.fn.readfile(release)) do
+				major = major or tonumber(line:match('^JAVA_VERSION="(%d+)'))
+			end
 			if major and major >= 25 and (not best or major > best.major) then
 				best = { dir = dir, major = major }
 			end
@@ -17,9 +20,5 @@ end
 
 local jdk = newest_jdk()
 if jdk then
-	local data = vim.fs.joinpath(vim.fn.stdpath("data"), "jdtls")
-	vim.fn.mkdir(data, "p")
-	vim.lsp.config("jdtls", {
-		cmd = { "env", "JAVA_HOME=" .. jdk, "jdtls", "-data", data },
-	})
+	vim.lsp.config("jdtls", { cmd_env = { JAVA_HOME = jdk } })
 end
