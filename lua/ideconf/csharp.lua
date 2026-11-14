@@ -30,13 +30,12 @@ local function setup_maps(bufnr)
 	local map = Utils.map
 	local opts = { buffer = bufnr }
 	local root = root_of(bufnr)
-	local neotest = require("neotest")
 
 	map("n", "<leader>cn", function()
-		neotest.run.run()
+		vim.cmd("Neotest run nearest")
 	end, "Nearest test", opts)
 	map("n", "<leader>ct", function()
-		neotest.run.run(vim.fn.expand("%"))
+		vim.cmd("Neotest run file")
 	end, "Test file", opts)
 	map("n", "<leader>cb", function()
 		overseer_task("dotnet build", { "dotnet", "build" }, root)
