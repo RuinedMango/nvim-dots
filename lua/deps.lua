@@ -38,7 +38,7 @@ Plug("A-raj468/pomo.nvim")
 Plug("reybits/scratch.nvim")
 
 Plug("mfussenegger/nvim-jdtls")
-Plug("nvim-neotest/neotest", { tag = "v5.9.1" })
+Plug("nvim-neotest/neotest")
 Plug("nvim-neotest/nvim-nio")
 Plug("rcasia/neotest-java")
 Plug("Issafalcon/neotest-dotnet")
