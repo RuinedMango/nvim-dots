@@ -38,10 +38,10 @@ local function find_mains(root)
 	local files = vim.fn.systemlist({ "rg", "-l", "--glob", "*.java", "static void main", root })
 	local mains = {}
 	for _, file in ipairs(files) do
-		local pkg = vim.fn.systemlist({ "rg", "-o", "-m1", "^package [%w_.]+", file })[1]
+		local pkg = vim.fn.systemlist({ "rg", "-o", "-m1", [[^package\s+[\w.]+]], file })[1]
 		local name = vim.fs.basename(file):gsub("%.java$", "")
 		mains[#mains + 1] = {
-			label = (pkg and pkg:gsub("^package ", "") .. "." or "") .. name,
+			label = (pkg and pkg:gsub("^package%s+", "") .. "." or "") .. name,
 			file = file,
 		}
 	end
@@ -77,9 +77,13 @@ local function overseer_task(name, cmd, cwd)
 end
 
 local function main_class_here()
-	local pkg = vim.fn.systemlist({ "rg", "-o", "-m1", "^package [%w_.]+", vim.api.nvim_buf_get_name(0) })[1]
-	local name = vim.fs.basename(vim.api.nvim_buf_get_name(0)):gsub("%.java$", "")
-	return (pkg and pkg:gsub("^package ", "") .. "." or "") .. name
+	local bufnr = vim.api.nvim_get_current_buf()
+	local pkg
+	for _, line in ipairs(vim.api.nvim_buf_get_lines(bufnr, 0, 30, false)) do
+		pkg = pkg or line:match("^package%s+([%w_%.]+)")
+	end
+	local name = vim.fs.basename(vim.api.nvim_buf_get_name(bufnr)):gsub("%.java$", "")
+	return (pkg and pkg .. "." or "") .. name
 end
 
 local function setup_maps(bufnr)

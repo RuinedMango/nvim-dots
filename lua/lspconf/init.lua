@@ -22,3 +22,24 @@ local jdk = newest_jdk()
 if jdk then
 	vim.lsp.config("jdtls", { cmd_env = { JAVA_HOME = jdk } })
 end
+
+-- jdtls only answers vscode.java.startDebugSession when the debug and test plugin jars
+-- are loaded into the server, so hand them over at initialize time.
+local mason = vim.fs.joinpath(vim.fn.stdpath("data"), "mason")
+local function package_jars(pkg)
+	local dir = vim.fs.joinpath(mason, "packages", pkg)
+	if vim.fn.isdirectory(dir) == 0 then
+		return {}
+	end
+	return vim.fs.find(function(name)
+		return name:match("^com%.microsoft%.java%..*%.jar$") ~= nil
+			and (name:match("%.plugin%-.+%.jar$") ~= nil or name:match("runner%-jar%-with%-dependencies") ~= nil)
+	end, { path = dir, type = "file", limit = math.huge })
+end
+
+local bundles = {}
+vim.list_extend(bundles, package_jars("java-debug-adapter"))
+vim.list_extend(bundles, package_jars("java-test"))
+if #bundles > 0 then
+	vim.lsp.config("jdtls", { init_options = { bundles = bundles } })
+end
