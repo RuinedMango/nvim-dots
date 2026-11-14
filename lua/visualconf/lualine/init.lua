@@ -34,19 +34,21 @@ require("lualine").setup({
 	sections = {
 		lualine_a = { "mode" },
 		lualine_b = { "branch", "diagnostics" },
-		lualine_c = { function()
-        local ok, pomo = pcall(require, "pomo")
-        if not ok then
-          return ""
-        end
+		lualine_c = {
+			function()
+				local ok, pomo = pcall(require, "pomo")
+				if not ok then
+					return ""
+				end
 
-        local timer = pomo.get_first_to_finish()
-        if timer == nil then
-          return ""
-        end
+				local timer = pomo.get_first_to_finish()
+				if timer == nil then
+					return ""
+				end
 
-        return "󰄉 " .. tostring(timer)
-      end },
+				return "󰄉 " .. tostring(timer)
+			end,
+		},
 		lualine_x = { "filetype" },
 		lualine_y = { "lsp_status" },
 		lualine_z = { "location" },

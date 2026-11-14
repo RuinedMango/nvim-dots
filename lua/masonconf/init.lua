@@ -168,6 +168,6 @@ require("mason-lspconfig").setup({
 })
 require("mason-nvim-dap").setup({
 	automatic_installation = false,
-	ensure_installed = {},
+	ensure_installed = { "delve" },
 	handlers = {},
 })

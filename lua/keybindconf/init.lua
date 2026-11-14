@@ -31,3 +31,5 @@ require("keybindconf.dap")
 require("keybindconf.conform")
 require("keybindconf.scratch")
 require("keybindconf.terminal")
+
+Utils.map("n", "<Esc>", "<Cmd>nohlsearch<CR>", "Clear search highlight")

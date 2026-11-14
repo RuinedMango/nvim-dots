@@ -1,8 +1,11 @@
 require("deps")
 require("utils")
+require("diagnosticconf")
 
 local g = vim.g
 
+require("keybindconf")
+require("treesitterconf")
 require("visualconf")
 require("gitconf")
 require("oilconf")
@@ -10,6 +13,7 @@ require("atoneconf")
 require("undodirconf")
 require("cairnconf")
 require("surroundconf")
+require("lspconf")
 require("masonconf")
 require("autopairconf")
 require("leapconf")
@@ -23,12 +27,8 @@ require("termconf")
 require("conformconf")
 require("sessionconf")
 require("pomoconf")
-require("keybindconf")
 
 local autoCommands = {
-	open_folds = {
-		{ "BufReadPost,FileReadPost", "*", "normal zR" },
-	},
 	hide_tabline = {
 		{
 			"BufEnter",
@@ -60,11 +60,15 @@ local autoCommands = {
 			"User",
 			"SpaceportDonePre",
 			function()
-				vim.bo.buflisted = false
-				local success, _ = pcall(vim.api.nvim_buf_delete, 1, { unload = false })
-				if not success then
+				local buf = vim.api.nvim_get_current_buf()
+				-- Spaceport fires SpaceportDonePre for any non-empty buffer,
+				-- including a file opened with `nvim file`. Only drop the
+				-- dashboard itself, otherwise the file buffer gets deleted.
+				if vim.bo[buf].filetype ~= "spaceport" then
 					return
 				end
+				vim.bo[buf].buflisted = false
+				pcall(vim.api.nvim_buf_delete, buf, { unload = false })
 			end,
 		},
 	},
@@ -81,8 +85,6 @@ local autoCommands = {
 				if not success then
 					return
 				end
-				vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
-				vim.wo[0][0].foldmethod = "expr"
 				vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
 			end,
 		},
@@ -93,6 +95,7 @@ Utils.create_augroups(autoCommands)
 
 g.no_plugin_maps = true
 
-vim.env.CC = "clang"
-vim.env.CXX = "clang++"
-vim.diagnostic.config({ virtual_lines = true, underline = true, update_in_insert = true, signs = true })
+if vim.fn.executable("clang") == 1 and vim.fn.executable("clang++") == 1 then
+	vim.env.CC = "clang"
+	vim.env.CXX = "clang++"
+end

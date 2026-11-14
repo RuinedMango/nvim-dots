@@ -6,19 +6,34 @@ cmd.colorscheme("tokyonight-night")
 if vim.g.neovide then
 	vim.o.guifont = "ShureTechMono Nerd Font:h14" -- text below applies for VimScript
 	vim.g.neovide_cursor_vfx_mode = "railgun"
-	vim.g.neovide_fullscreen = true
+	vim.g.neovide_fullscreen = false
 	vim.g.neovide_normal_opacity = 1
 end
 
 vim.o.winborder = "rounded"
 
-vim.g.barbar_auto_setup = false
-
 vim.opt.tabstop = 4
 vim.opt.shiftwidth = 4
 vim.opt.wrap = false
 vim.opt.number = true
+vim.opt.expandtab = false
+vim.opt.ignorecase = false
+vim.opt.smartcase = false
+vim.opt.scrolloff = 5
+vim.opt.sidescrolloff = 8
+vim.opt.updatetime = 300
+vim.opt.timeoutlen = 400
 
+-- Use the system clipboard only when Neovim has a provider for it. This covers
+-- wl-copy on Wayland, xclip/xsel on X11, pbcopy on macOS, win32yank on WSL,
+-- tmux, and OSC 52, and stays empty when none of them are reachable.
+local ok, clipboard_provider = pcall(vim.fn["provider#clipboard#Executable"])
+if ok and clipboard_provider ~= "" then
+	vim.opt.clipboard = "unnamedplus"
+end
+
+-- Folds are off on purpose. To use treesitter folds, turn this on and set
+-- foldmethod/foldexpr in the FileType autocmd in init.lua.
 vim.opt.foldenable = false
 
 require("scratch").setup({
@@ -136,7 +151,7 @@ require("nvim-web-devicons").setup({
 	strict = true,
 	-- set the light or dark variant manually, instead of relying on `background`
 	-- (default to nil)
-	variant = "light|dark",
+	variant = "dark",
 	-- override blend value for all highlight groups :h highlight-blend.
 	-- setting this value to `0` will make all icons opaque. in practice this means
 	-- that icons width will not be affected by pumblend option (see issue #608)

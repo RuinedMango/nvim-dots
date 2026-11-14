@@ -202,3 +202,7 @@ require("oil").setup({
 		border = nil,
 	},
 })
+
+-- Show LSP diagnostic counts next to entries in Oil. Nothing appears until a
+-- language server attaches to the Oil buffer itself.
+require("oil-lsp-diagnostics").setup({})
