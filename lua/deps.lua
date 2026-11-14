@@ -40,7 +40,11 @@ Plug("reybits/scratch.nvim")
 Plug("mfussenegger/nvim-jdtls")
 Plug("nvim-neotest/neotest")
 Plug("nvim-neotest/nvim-nio")
-Plug("rcasia/neotest-java")
+Plug("rcasia/neotest-java", {
+	["do"] = function()
+		vim.cmd("NeotestJava setup")
+	end,
+})
 Plug("Issafalcon/neotest-dotnet")
 Plug("stevearc/overseer.nvim")
 Plug("saghen/blink.lib")

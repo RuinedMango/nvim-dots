@@ -117,7 +117,7 @@ function M.enable()
 	})
 
 	for _, client in ipairs(vim.lsp.get_clients({ name = "jdtls" })) do
-		for _, bufnr in ipairs(client.attached_buffers or {}) do
+		for _, bufnr in ipairs(vim.tbl_keys(client.attached_buffers or {})) do
 			setup_maps(bufnr)
 		end
 	end
