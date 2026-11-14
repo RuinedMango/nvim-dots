@@ -48,20 +48,36 @@ local function find_mains(root)
 	return mains
 end
 
-local function pick_main(root)
+local function pick_main(root, on_select, opts)
 	local mains = find_mains(root)
 	if #mains == 0 then
 		vim.notify("No main classes under " .. root, vim.log.levels.WARN)
-		return nil
+		return
 	end
 	local labels = vim.tbl_map(function(item)
 		return item.label
 	end, mains)
-	local picked = require("fzf-lua").fzf_exec(labels, { prompt = "Main class> " })
-	if not picked or not picked[1] then
-		return nil
-	end
-	return picked[1]
+	local picker = vim.tbl_deep_extend("force", {
+		prompt = "Main class> ",
+		actions = {
+			["enter"] = function(selected)
+				if selected and selected[1] then
+					on_select(selected[1])
+				end
+			end,
+		},
+	}, opts or {})
+	require("fzf-lua").fzf_exec(labels, picker)
+end
+
+local function launch_config(main, root)
+	return {
+		type = "java",
+		request = "launch",
+		name = "Launch " .. main,
+		mainClass = main,
+		cwd = root,
+	}
 end
 
 local function overseer_task(name, cmd, cwd)
@@ -103,7 +119,9 @@ local function setup_maps(bufnr)
 		vim.lsp.buf.format({ bufnr = bufnr, async = true })
 	end, "Format buffer", opts)
 	map("n", "<leader>jd", function()
-		require("dap").continue()
+		pick_main(root, function(main)
+			require("dap").run(launch_config(main, root))
+		end)
 	end, "Debug", opts)
 	map("n", "<leader>jD", function()
 		local ok, err = pcall(neotest().run.run, { vim.fn.expand("%"), strategy = "dap" })
@@ -163,19 +181,8 @@ function M.enable()
 		{
 			type = "java",
 			request = "launch",
-			name = "Launch with main picker",
-			mainClass = function()
-				return pick_main(root)
-			end,
-			cwd = root,
-		},
-		{
-			type = "java",
-			request = "launch",
 			name = "Launch class in buffer",
-			mainClass = function()
-				return main_class_here()
-			end,
+			mainClass = main_class_here(),
 			cwd = root,
 		},
 		{
@@ -205,6 +212,9 @@ function M.enable()
 		end
 	end
 end
+
+M.pick_main = pick_main
+M.launch_config = launch_config
 
 function M.cleanup()
 	pcall(vim.api.nvim_del_augroup_by_name, "IdeJava")
