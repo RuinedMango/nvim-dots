@@ -4,6 +4,23 @@ local mason = vim.fs.joinpath(vim.fn.stdpath("data"), "mason", "packages")
 
 local markers = { "settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts", "pom.xml" }
 
+local map_keys = {
+	"<leader>jo",
+	"<leader>jf",
+	"<leader>jd",
+	"<leader>jD",
+	"<leader>jn",
+	"<leader>jt",
+	"<leader>ja",
+	"<leader>js",
+	"<leader>jw",
+	"<leader>jb",
+	"<leader>jr",
+	"<leader>jc",
+	"<leader>je",
+	"<leader>ji",
+}
+
 local function jars(pattern)
 	return vim.fs.find(function(name)
 		return name:match(pattern) ~= nil
@@ -58,30 +75,73 @@ local function overseer_task(name, cmd, cwd)
 		:start()
 end
 
+local function main_class_here()
+	local pkg = vim.fn.systemlist({ "rg", "-o", "-m1", "^package [%w_.]+", vim.api.nvim_buf_get_name(0) })[1]
+	local name = vim.fs.basename(vim.api.nvim_buf_get_name(0)):gsub("%.java$", "")
+	return (pkg and pkg:gsub("^package ", "") .. "." or "") .. name
+end
+
 local function setup_maps(bufnr)
 	local map = Utils.map
 	local opts = { buffer = bufnr }
 	local root = vim.fs.root(bufnr, markers) or vim.fn.getcwd()
 	local jdtls = require("jdtls")
+	local neotest = function()
+		return require("neotest")
+	end
 
 	map("n", "<leader>jo", function()
 		jdtls.organize_imports(bufnr)
 	end, "Organize imports", opts)
+	map("n", "<leader>jf", function()
+		jdtls.organize_imports(bufnr)
+		vim.lsp.buf.format({ bufnr = bufnr, async = true })
+	end, "Format buffer", opts)
 	map("n", "<leader>jd", function()
 		require("dap").continue()
 	end, "Debug", opts)
+	map("n", "<leader>jD", function()
+		local ok, err = pcall(neotest().run.run, { vim.fn.expand("%"), strategy = "dap" })
+		if not ok then
+			vim.notify("neotest dap strategy failed: " .. tostring(err), vim.log.levels.ERROR)
+		end
+	end, "Debug test file", opts)
 	map("n", "<leader>jn", function()
-		require("neotest").run.run()
+		neotest().run.run()
 	end, "Nearest test", opts)
 	map("n", "<leader>jt", function()
-		require("neotest").run.run(vim.fn.expand("%"))
+		neotest().run.run(vim.fn.expand("%"))
 	end, "Test file", opts)
+	map("n", "<leader>ja", function()
+		neotest().run.run(root)
+	end, "Test all", opts)
+	map("n", "<leader>js", function()
+		local ok, err = pcall(require("neotest").summary.toggle)
+		if not ok then
+			vim.notify("neotest summary failed: " .. tostring(err), vim.log.levels.ERROR)
+		end
+	end, "Test summary", opts)
+	map("n", "<leader>jw", function()
+		local ok, err = pcall(require("neotest").watch.toggle, vim.fn.expand("%"))
+		if not ok then
+			vim.notify("neotest watch failed: " .. tostring(err), vim.log.levels.ERROR)
+		end
+	end, "Watch tests", opts)
 	map("n", "<leader>jb", function()
 		overseer_task("gradle build", { gradle_cmd(root), "build" }, root)
 	end, "Gradle build", opts)
 	map("n", "<leader>jr", function()
 		overseer_task("gradle run", { gradle_cmd(root), "run" }, root)
 	end, "Gradle run", opts)
+	map("n", "<leader>jc", function()
+		pcall(jdtls.compile, "full")
+	end, "Compile", opts)
+	map("n", "<leader>je", function()
+		pcall(jdtls.extract_variable)
+	end, "Extract variable", opts)
+	map("n", "<leader>ji", function()
+		pcall(jdtls.super_implementation)
+	end, "Super implementation", opts)
 end
 
 function M.enable()
@@ -103,6 +163,24 @@ function M.enable()
 				return pick_main(root)
 			end,
 			cwd = root,
+		},
+		{
+			type = "java",
+			request = "launch",
+			name = "Launch class in buffer",
+			mainClass = function()
+				return main_class_here()
+			end,
+			cwd = root,
+		},
+		{
+			type = "java",
+			request = "attach",
+			name = "Attach to port",
+			hostName = "127.0.0.1",
+			port = function()
+				return tonumber(vim.fn.input("Port> ", "5005"))
+			end,
 		},
 	}
 
@@ -126,7 +204,7 @@ end
 function M.cleanup()
 	pcall(vim.api.nvim_del_augroup_by_name, "IdeJava")
 	for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
-		for _, lhs in ipairs({ "<leader>jo", "<leader>jd", "<leader>jn", "<leader>jt", "<leader>jb", "<leader>jr" }) do
+		for _, lhs in ipairs(map_keys) do
 			pcall(vim.api.nvim_buf_del_keymap, bufnr, "n", lhs)
 		end
 	end
