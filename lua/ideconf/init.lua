@@ -31,6 +31,13 @@ table.insert(M.cleanup.java, function()
 	require("ideconf.java").cleanup()
 end)
 
+table.insert(M.actions.csharp, function(root)
+	require("ideconf.csharp").enable(root)
+end)
+table.insert(M.cleanup.csharp, function()
+	require("ideconf.csharp").cleanup()
+end)
+
 local function find_root()
 	local dir = vim.fs.dirname(vim.api.nvim_buf_get_name(0))
 	if not dir or dir == "" then
