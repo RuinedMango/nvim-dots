@@ -19,9 +19,10 @@ local function overseer_task(name, cmd, cwd)
 	require("overseer")
 		.new_task({
 			name = name,
-			builder = function()
-				return { cmd = cmd, cwd = cwd, name = name }
-			end,
+			strategy = "jobstart",
+			cmd = cmd,
+			cwd = cwd,
+			components = { "default" },
 		})
 		:start()
 end
