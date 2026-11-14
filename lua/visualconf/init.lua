@@ -4,7 +4,7 @@ vim.opt.termguicolors = true
 
 cmd.colorscheme("tokyonight-night")
 if vim.g.neovide then
-	vim.o.guifont = "ShureTechMono Nerd Font:h14" -- text below applies for VimScript
+	vim.o.guifont = "ShureTechMono Nerd Font:h14"
 	vim.g.neovide_cursor_vfx_mode = "railgun"
 	vim.g.neovide_fullscreen = false
 	vim.g.neovide_normal_opacity = 1
@@ -24,16 +24,13 @@ vim.opt.sidescrolloff = 8
 vim.opt.updatetime = 300
 vim.opt.timeoutlen = 400
 
--- Use the system clipboard only when Neovim has a provider for it. This covers
--- wl-copy on Wayland, xclip/xsel on X11, pbcopy on macOS, win32yank on WSL,
--- tmux, and OSC 52, and stays empty when none of them are reachable.
+-- Only enable the clipboard when a provider exists.
 local ok, clipboard_provider = pcall(vim.fn["provider#clipboard#Executable"])
 if ok and clipboard_provider ~= "" then
 	vim.opt.clipboard = "unnamedplus"
 end
 
--- Folds are off on purpose. To use treesitter folds, turn this on and set
--- foldmethod/foldexpr in the FileType autocmd in init.lua.
+-- Folds are off on purpose.
 vim.opt.foldenable = false
 
 require("scratch").setup({
@@ -42,19 +39,14 @@ require("scratch").setup({
 	width = 0.6,
 	height = 0.6,
 
-	-- enable per-project notes
 	local_notes = false,
 
-	-- enable global notes
 	global_notes = true,
 
-	-- filename for local notes
 	local_notes_file = ".scratch.md",
 
-	-- close window when leaving the buffer
 	close_on_leave = true,
 
-	-- window-local options (vim.wo)
 	win_opts = {
 		wrap = false,
 		linebreak = true,
@@ -67,30 +59,16 @@ require("todo-comments").setup({})
 
 require("spaceport").setup({
 
-	-- This prevents the same directory from being repeated multiple times in the recents section
-	-- For example, I have replaceDirs set to { {"~/projects", "_" } } so that ~/projects is not repeated a ton
-	-- Note every element is applied to the directory in order,
-	--   so if you have { {"~/projects", "_"} } and you also want to replace
-	--   ~/projects/foo with @, then you would need
-	--   { {"~/projects/foo", "@"}, {"~/projects", "_"} }
-	--   or { {"~/projects", "_"}, {"_/foo", "@"} }
 	replaceDirs = {},
 
-	-- turn /home/user/ into ~/ (also works on windows for C:\Users\user\)
 	replaceHome = true,
 
-	-- What to do when entering a directory, personally I use "Oil .", but Ex is preinstalled with neovim
 	projectEntry = "RestoreOrOil",
 
-	-- The farthest back in time that directories should be shown
-	-- I personally use "yesterday" so that there aren't millions of directories on the screen.
-	-- the possible values are: "pin", "today", "yesterday", "pastWeek", "pastMonth", and "later"
 	lastViewTime = "later",
 
-	-- The maximum number of directories to show in the recents section (0 means show all of them)
 	maxRecentFiles = 0,
 
-	-- The sections to show on the screen (see `Customization` for more info)
 	sections = {
 		"_global_remaps",
 		{
@@ -106,30 +84,19 @@ require("spaceport").setup({
 		"recents",
 	},
 
-	-- toggle or set file and directory icons.
-	--  For example, the following can be used to set different icons `{ file = " ", dir = " ", remaps = " ", pinned = " ", today = " ", yesterday = " ", week = " ", month = " ", long = " ", news = "󱀄 " }`
 	icons = true,
 
-	-- For true speed, it has the type string[][],
-	--  each element of the shortcuts array contains two strings, the first is the key, the second is a match string to a directory
-	--   for example, I have ~/.config/nvim as shortcut f, so I can type `f` to go to my neovim dotfiles, this is set with { { "f", ".config/nvim" } }
 	shortcuts = {
 		{ "f", ".config/nvim" },
 	},
 
-	--- Set to true to have more verbose logging
 	debug = false,
 
-	-- The path to the log file
 	logPath = vim.fn.stdpath("log") .. "/spaceport.log",
-	-- How many hours to preserve each log entry for
 	logPreserveHours = 24,
 })
 
 require("nvim-web-devicons").setup({
-	-- your personal icons can go here (to override)
-	-- you can specify color or cterm_color instead of specifying both of them
-	-- DevIcon will be appended to `name`
 	override = {
 		zsh = {
 			icon = "",
@@ -138,27 +105,11 @@ require("nvim-web-devicons").setup({
 			name = "Zsh",
 		},
 	},
-	-- globally enable different highlight colors per icon (default to true)
-	-- if set to false all icons will have the default icon's color
 	color_icons = true,
-	-- globally enable default icons (default to false)
-	-- will get overriden by `get_icons` option
 	default = true,
-	-- globally enable "strict" selection of icons - icon will be looked up in
-	-- different tables, first by filename, and if not found by extension; this
-	-- prevents cases when file doesn't have any extension but still gets some icon
-	-- because its name happened to match some extension (default to false)
 	strict = true,
-	-- set the light or dark variant manually, instead of relying on `background`
-	-- (default to nil)
 	variant = "dark",
-	-- override blend value for all highlight groups :h highlight-blend.
-	-- setting this value to `0` will make all icons opaque. in practice this means
-	-- that icons width will not be affected by pumblend option (see issue #608)
-	-- (default to nil)
 	blend = 0,
-	-- same as `override` but specifically for overrides by filename
-	-- takes effect when `strict` is true
 	override_by_filename = {
 		[".gitignore"] = {
 			icon = "",
@@ -166,8 +117,6 @@ require("nvim-web-devicons").setup({
 			name = "Gitignore",
 		},
 	},
-	-- same as `override` but specifically for overrides by extension
-	-- takes effect when `strict` is true
 	override_by_extension = {
 		["log"] = {
 			icon = "",
@@ -175,8 +124,6 @@ require("nvim-web-devicons").setup({
 			name = "Log",
 		},
 	},
-	-- same as `override` but specifically for operating system
-	-- takes effect when `strict` is true
 	override_by_operating_system = {
 		["apple"] = {
 			icon = "",

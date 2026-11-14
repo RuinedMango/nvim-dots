@@ -2,7 +2,6 @@ local vim = vim
 local api = vim.api
 
 Utils = {}
--------- This function is taken from https://github.com/norcalli/nvim_utils
 function Utils.create_augroups(definitions)
 	for group_name, definition in pairs(definitions) do
 		local augroup = api.nvim_create_augroup(group_name, { clear = true })

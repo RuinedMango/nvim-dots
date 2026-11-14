@@ -1,7 +1,7 @@
 local config_dir = vim.fn.stdpath("config") .. "/"
 local lua_dir = config_dir .. "lua/"
 
--- Collect the files to reload instead of maintaining the list by hand.
+-- Discover files by glob instead of a hand-kept list.
 local function reload_files()
 	local files = { lua_dir .. "deps.lua", lua_dir .. "utils.lua" }
 

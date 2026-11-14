@@ -1,8 +1,3 @@
--- nvim-treesitter has no Haxe parser in its registry, so register the
--- community grammar manually. The `User TSUpdate` autocmd is required: this
--- is when nvim-treesitter reloads its parser table and reads custom entries.
---
--- https://github.com/tong/tree-sitter-haxe
 vim.api.nvim_create_autocmd("User", {
 	pattern = "TSUpdate",
 	callback = function()
@@ -16,9 +11,6 @@ vim.api.nvim_create_autocmd("User", {
 	end,
 })
 
--- Treesitter text objects. These only work in buffers with a parser, and the
--- `]m`/`[m` moves deliberately shadow the native method motions: on a parsed
--- buffer they jump between functions instead of Java members.
 require("nvim-treesitter-textobjects").setup({
 	select = { lookahead = true },
 	move = { set_jumps = true },

@@ -1,5 +1,3 @@
--- multicursors.nvim builds its layers on top of hydra, so these are the global
--- defaults every multicursor layer inherits. Must run before multicursors.
 require("hydra").setup({
 	hint = {
 		position = { "bottom" },

@@ -1,8 +1,6 @@
--- Jump
 vim.keymap.set({ "n", "x", "o" }, "s", "<Plug>(leap)")
 vim.keymap.set("n", "S", "<Plug>(leap-from-window)")
 
--- Visit (remote operations)
 vim.keymap.set({ "n", "o" }, "gs", "<Plug>(leap-visit)")
 vim.keymap.set({ "n", "o" }, "gS", "<Plug>(leap-visit-linewise)")
 vim.keymap.set({ "x", "o" }, "ar", "<Plug>(leap-visit-text-object)")
@@ -19,9 +17,6 @@ vim.api.nvim_create_autocmd("User", {
 	end,
 })
 
--- Treeselect
--- Tip: If you have set up remote text objects (`ar`/`ir`), `arn` will
--- work as expected (visit node).
 vim.keymap.set({ "x", "o" }, "an", function()
 	require("leap.treesitter").select({
 		opts = require("leap.user").with_traversal_keys("n", "N"),

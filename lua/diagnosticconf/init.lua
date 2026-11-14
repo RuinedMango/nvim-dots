@@ -1,8 +1,6 @@
--- Neovim's diagnostic display. Virtual lines are limited to the cursor line
--- and to warnings/errors, otherwise a file with a few warnings turns into a
--- wall of text. Toggle the lines at runtime with <leader>lv.
 local M = {}
 
+-- Warnings and errors, cursor line only.
 local virtual_lines = {
 	current_line = true,
 	severity = { min = vim.diagnostic.severity.WARN },

@@ -1,7 +1,6 @@
 require("nvim-surround").setup({
 	surrounds = {
 
-		-- ( hello )
 		["("] = {
 			add = { "( ", " )" },
 			find = function()
@@ -12,7 +11,6 @@ require("nvim-surround").setup({
 			delete = "^(%s*%()().-(%s*%)%s*)$",
 		},
 
-		-- { hello }
 		["{"] = {
 			add = { "{ ", " }" },
 			find = function()
@@ -23,7 +21,6 @@ require("nvim-surround").setup({
 			delete = "^(%s*%{)().-(%s*%}%s*)$",
 		},
 
-		-- [ hello ]
 		["["] = {
 			add = { "[ ", " ]" },
 			find = function()
@@ -34,7 +31,6 @@ require("nvim-surround").setup({
 			delete = "^(%s*%[)().-(%s*%]%s*)$",
 		},
 
-		-- HTML tags
 		["t"] = {
 			add = function()
 				local tag = require("nvim-surround.config").get_input("Tag: ")
@@ -56,7 +52,6 @@ require("nvim-surround").setup({
 			delete = "^<.->().-</.->$",
 		},
 
-		-- functions
 		["f"] = {
 			add = function()
 				local name = require("nvim-surround.config").get_input("Function: ")

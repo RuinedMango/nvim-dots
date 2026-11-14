@@ -61,9 +61,7 @@ local autoCommands = {
 			"SpaceportDonePre",
 			function()
 				local buf = vim.api.nvim_get_current_buf()
-				-- Spaceport fires SpaceportDonePre for any non-empty buffer,
-				-- including a file opened with `nvim file`. Only drop the
-				-- dashboard itself, otherwise the file buffer gets deleted.
+				-- Only close the dashboard; this fires for real files too.
 				if vim.bo[buf].filetype ~= "spaceport" then
 					return
 				end

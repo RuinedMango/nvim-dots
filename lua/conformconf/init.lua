@@ -11,10 +11,9 @@ require("conform").setup({
 		go = { "gofumpt", "gofmt", stop_after_first = true },
 	},
 	format_on_save = {
-		-- These options will be passed to conform.format()
 		timeout_ms = 500,
 		lsp_format = "fallback",
 	},
-	-- Surface formatter failures instead of only logging them to conform.log.
+	-- Surface formatter failures instead of only logging them.
 	notify_on_error = true,
 })

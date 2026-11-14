@@ -1,7 +1,6 @@
 local map = Utils.map
 
--- These mappings only make sense while a language server is attached, so
--- register them per buffer instead of globally.
+-- Buffer-local: only where a server is attached.
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = vim.api.nvim_create_augroup("LspKeymaps", { clear = true }),
 	callback = function(event)
@@ -17,8 +16,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 	end,
 })
 
--- Global on purpose: diagnostics cover every buffer, not just ones that got an
--- LspAttach event.
 local diagnostics = require("diagnosticconf")
 
+-- Global: diagnostics exist without a server.
 map("n", "<leader>lv", diagnostics.toggle_virtual_lines, "Toggle diagnostic lines")

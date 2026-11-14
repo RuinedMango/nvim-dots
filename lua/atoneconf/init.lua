@@ -1,28 +1,16 @@
 require("atone").setup({
 	layout = {
-		---@type "left"|"right"
 		direction = "left",
-		---@type "adaptive"|integer|number
-		--- adaptive: exact the width of tree graph
-		--- if number given is a float less than 1, the width is set to `vim.o.columns * that number`
 		width = 0.25,
 	},
-	-- diff for the node under cursor
-	-- shown under the tree graph
 	diff_cur_node = {
 		enabled = true,
-		---@type number float less than 1
-		--- The diff window's height is set to a specified percentage of the original (namely tree graph) window's height.
 		split_percent = 0.3,
 
 		width = "adaptive",
-		-- Use TreeSitter to highlight the source code inside diff hunks.
 		treesitter = true,
-		-- Highlight the exact changed word ranges inside modified lines.
 		inline_diff = true,
 	},
-	-- automatically update the buffer that the tree is attached to
-	-- only works for buffer whose buftype is <empty>
 	auto_attach = {
 		enabled = true,
 		excluded_ft = { "oil", "spaceport" },
@@ -30,8 +18,8 @@ require("atone").setup({
 	keymaps = {
 		tree = {
 			quit = { "<C-c>", "q" },
-			next_node = "j", -- support v:count
-			pre_node = "k", -- support v:count
+			next_node = "j",
+			pre_node = "k",
 			jump_to_G = "G",
 			jump_to_gg = "gg",
 			undo_to = "<CR>",
@@ -46,9 +34,7 @@ require("atone").setup({
 		},
 	},
 	ui = {
-		-- refer to `:h 'winborder'`
 		border = vim.o.winborder,
-		-- compact graph style
 		compact = false,
 	},
 })
