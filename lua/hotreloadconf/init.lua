@@ -8,7 +8,7 @@ local function reload_files()
 	vim.list_extend(files, vim.fn.glob(lua_dir .. "*/init.lua", false, true))
 	vim.list_extend(files, vim.fn.glob(lua_dir .. "visualconf/*/init.lua", false, true))
 
-	for _, dir in ipairs({ "keybindconf", "lspconf" }) do
+	for _, dir in ipairs({ "keybindconf", "lspconf", "ideconf" }) do
 		for _, file in ipairs(vim.fn.glob(lua_dir .. dir .. "/*.lua", false, true)) do
 			if not file:match("/init%.lua$") then
 				files[#files + 1] = file
