@@ -76,6 +76,6 @@ require("mason-lspconfig").setup({
 })
 require("mason-nvim-dap").setup({
 	automatic_installation = false,
-	ensure_installed = { "delve" },
+	ensure_installed = { "delve", "javadbg", "javatest", "coreclr" },
 	handlers = {},
 })

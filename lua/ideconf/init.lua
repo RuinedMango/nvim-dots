@@ -22,6 +22,14 @@ local modes = {
 M.state = { java = false, csharp = false }
 M.manual = {}
 M.actions = { java = {}, csharp = {} }
+M.cleanup = { java = {}, csharp = {} }
+
+table.insert(M.actions.java, function(root)
+	require("ideconf.java").enable(root)
+end)
+table.insert(M.cleanup.java, function()
+	require("ideconf.java").cleanup()
+end)
 
 local function find_root()
 	local dir = vim.fs.dirname(vim.api.nvim_buf_get_name(0))
@@ -55,6 +63,9 @@ function M.disable(mode, manual)
 		return
 	end
 	M.state[mode] = false
+	for _, fn in ipairs(M.cleanup[mode]) do
+		pcall(fn)
+	end
 	if manual then
 		M.manual[mode] = false
 	end
