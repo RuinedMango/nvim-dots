@@ -64,7 +64,13 @@ require("mason").setup({ ---@since 1.0.0
 	},
 })
 require("mason-lspconfig").setup({
-	ensure_installed = {},
+	ensure_installed = {
+		"jdtls",
+		"kotlin_lsp",
+		"groovyls",
+		"gradle_ls",
+		"roslyn_ls",
+	},
 
 	automatic_enable = true,
 })

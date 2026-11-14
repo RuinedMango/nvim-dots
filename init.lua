@@ -25,6 +25,7 @@ require("notifyconf")
 require("troubleconf")
 require("termconf")
 require("conformconf")
+require("ideconf")
 require("sessionconf")
 require("pomoconf")
 

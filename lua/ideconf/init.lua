@@ -1,0 +1,122 @@
+local M = {}
+
+local modes = {
+	java = {
+		markers = {
+			"settings.gradle",
+			"settings.gradle.kts",
+			"build.gradle",
+			"build.gradle.kts",
+			"pom.xml",
+			"gradlew",
+			"gradle.properties",
+		},
+		filetypes = { "java", "kotlin", "groovy", "gradle" },
+	},
+	csharp = {
+		markers = { "*.sln", "*.csproj", "*.fsproj", "global.json", "Directory.Build.props" },
+		filetypes = { "cs", "csproj", "sln" },
+	},
+}
+
+M.state = { java = false, csharp = false }
+M.manual = {}
+M.actions = { java = {}, csharp = {} }
+
+local function find_root()
+	local dir = vim.fs.dirname(vim.api.nvim_buf_get_name(0))
+	if not dir or dir == "" then
+		dir = vim.fn.getcwd()
+	end
+	for name, mode in pairs(modes) do
+		local found = vim.fs.find(mode.markers, { path = dir, upward = true, type = "file" })[1]
+		if found then
+			return name, vim.fs.dirname(found)
+		end
+	end
+end
+
+function M.enable(mode, root, manual)
+	if M.state[mode] then
+		return
+	end
+	M.state[mode] = true
+	if manual then
+		M.manual[mode] = true
+	end
+	for _, action in ipairs(M.actions[mode]) do
+		pcall(action, root)
+	end
+	vim.notify("IDE mode on: " .. mode, vim.log.levels.INFO)
+end
+
+function M.disable(mode, manual)
+	if not M.state[mode] then
+		return
+	end
+	M.state[mode] = false
+	if manual then
+		M.manual[mode] = false
+	end
+	vim.notify("IDE mode off: " .. mode, vim.log.levels.INFO)
+end
+
+function M.toggle(mode, root)
+	if M.state[mode] then
+		M.disable(mode, true)
+	else
+		M.enable(mode, root, true)
+	end
+end
+
+function M.detect()
+	local mode, root = find_root()
+	if not mode or M.manual[mode] == false then
+		return
+	end
+	if not M.state[mode] then
+		M.enable(mode, root, false)
+	end
+end
+
+vim.api.nvim_create_user_command("Ide", function(args)
+	local mode, action = args.fargs[1], args.fargs[2]
+	if mode == "status" or not mode then
+		for name, on in pairs(M.state) do
+			print(name .. ": " .. (on and "on" or "off"))
+		end
+		return
+	end
+	if not modes[mode] then
+		vim.notify("Unknown IDE mode: " .. tostring(mode), vim.log.levels.ERROR)
+		return
+	end
+	if action == "on" then
+		local name, root = find_root()
+		M.enable(mode, name == mode and root or nil, true)
+	elseif action == "off" then
+		M.disable(mode, true)
+	elseif action == "toggle" or action == nil then
+		local name, root = find_root()
+		M.toggle(mode, name == mode and root or nil)
+	else
+		vim.notify("Usage: :Ide {java|csharp} {on|off|toggle}", vim.log.levels.ERROR)
+	end
+end, {
+	nargs = "*",
+	complete = function(arg)
+		local items = { "status", "java", "csharp", "on", "off", "toggle" }
+		return vim.tbl_filter(function(item)
+			return item:find(arg, 1, true) == 1
+		end, items)
+	end,
+})
+
+vim.api.nvim_create_autocmd({ "BufEnter", "DirChanged" }, {
+	group = vim.api.nvim_create_augroup("IdeDetect", { clear = true }),
+	callback = function()
+		vim.schedule(M.detect)
+	end,
+})
+
+return M
