@@ -23,23 +23,24 @@ if jdk then
 	vim.lsp.config("jdtls", { cmd_env = { JAVA_HOME = jdk } })
 end
 
--- jdtls only answers vscode.java.startDebugSession when the debug and test plugin jars
--- are loaded into the server, so hand them over at initialize time.
+-- jdtls only answers the debug and test requests when the java-debug and java-test plugins
+-- are loaded, and the test plugin will not start without the JUnit runtime bundles beside
+-- it. The rest of that server dir cannot be passed: the runner and asm jars are either not
+-- OSGi bundles or already installed by jdtls, and either one aborts the whole load.
 local mason = vim.fs.joinpath(vim.fn.stdpath("data"), "mason")
-local function package_jars(pkg)
-	local dir = vim.fs.joinpath(mason, "packages", pkg)
-	if vim.fn.isdirectory(dir) == 0 then
-		return {}
-	end
-	return vim.fs.find(function(name)
-		return name:match("^com%.microsoft%.java%..*%.jar$") ~= nil
-			and (name:match("%.plugin%-.+%.jar$") ~= nil or name:match("runner%-jar%-with%-dependencies") ~= nil)
-	end, { path = dir, type = "file", limit = math.huge })
+local function package_jars(pattern)
+	return vim.fn.glob(vim.fs.joinpath(mason, "packages", pattern), false, true)
 end
 
-local bundles = {}
-vim.list_extend(bundles, package_jars("java-debug-adapter"))
-vim.list_extend(bundles, package_jars("java-test"))
+local bundles = package_jars("java-debug-adapter/extension/server/com.microsoft.java.debug.plugin-*.jar")
+for _, pattern in ipairs({
+	"com.microsoft.java.test.plugin-*.jar",
+	"org.eclipse.jdt.junit4.runtime_*.jar",
+	"org.eclipse.jdt.junit5.runtime_*.jar",
+	"org.eclipse.jdt.junit6.runtime_*.jar",
+}) do
+	vim.list_extend(bundles, package_jars("java-test/extension/server/" .. pattern))
+end
 if #bundles > 0 then
 	vim.lsp.config("jdtls", { init_options = { bundles = bundles } })
 end

@@ -124,11 +124,15 @@ local function setup_maps(bufnr)
 		end)
 	end, "Debug", opts)
 	map("n", "<leader>jD", function()
-		local ok, err = pcall(neotest().run.run, { vim.fn.expand("%"), strategy = "dap" })
+		-- nvim-jdtls attaches its own debugger to the JUnit run, which neotest's dap
+		-- strategy never reaches because jdtls ignores the port neotest hands over.
+		local ok, err = pcall(function()
+			require("jdtls").test_nearest_method()
+		end)
 		if not ok then
-			vim.notify("neotest dap strategy failed: " .. tostring(err), vim.log.levels.ERROR)
+			vim.notify("Test debug failed: " .. tostring(err), vim.log.levels.ERROR)
 		end
-	end, "Debug test file", opts)
+	end, "Debug nearest test", opts)
 	map("n", "<leader>jn", function()
 		neotest().run.run()
 	end, "Nearest test", opts)
