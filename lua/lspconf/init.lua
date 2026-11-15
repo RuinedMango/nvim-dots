@@ -44,3 +44,5 @@ end
 if #bundles > 0 then
 	vim.lsp.config("jdtls", { init_options = { bundles = bundles } })
 end
+
+require("lspconf.lenses")

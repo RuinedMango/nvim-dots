@@ -19,6 +19,7 @@ wk.add({
 	{ "<leader>j", group = "Java" },
 	{ "<leader>c", group = "C#" },
 	{ "<leader>x", group = "Problems" },
+	{ "<leader>q", group = "Session" },
 })
 
 require("keybindconf.buffer")
@@ -35,5 +36,7 @@ require("keybindconf.trouble")
 require("keybindconf.conform")
 require("keybindconf.scratch")
 require("keybindconf.terminal")
+require("keybindconf.session")
+require("keybindconf.undo")
 
 Utils.map("n", "<Esc>", "<Cmd>nohlsearch<CR>", "Clear search highlight")
