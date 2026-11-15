@@ -6,7 +6,7 @@ wk.add({
 	{ "<leader>b", group = "Buffer" },
 	{ "<leader>t", group = "Time" },
 	{ "<leader>g", group = "Git" },
-	{ "<leader>c", group = "Cairn" },
+	{ "<leader>h", group = "Marks" },
 	{ "<leader>m", group = "MultiCursor" },
 	{ "<leader>f", group = "Find" },
 	{ "<leader>o", group = "Directory" },
