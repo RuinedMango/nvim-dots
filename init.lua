@@ -7,6 +7,7 @@ local g = vim.g
 require("keybindconf")
 require("treesitterconf")
 require("visualconf")
+require("fzfconf")
 require("gitconf")
 require("oilconf")
 require("atoneconf")
