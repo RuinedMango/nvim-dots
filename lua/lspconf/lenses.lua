@@ -151,6 +151,9 @@ vim.api.nvim_create_autocmd({ "LspAttach", "BufEnter", "BufWritePost", "InsertLe
 		if vim.bo[bufnr].buftype ~= "" then
 			return
 		end
+		if event.event == "LspAttach" then
+			vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
+		end
 		vim.schedule(function()
 			if vim.api.nvim_buf_is_valid(bufnr) then
 				fetch(bufnr)
