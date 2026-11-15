@@ -1,5 +1,15 @@
 local capabilities = require("blink.cmp").get_lsp_capabilities()
 
+-- Lets servers ask for a lens refresh after edits instead of leaving counts stale.
+capabilities.textDocument = capabilities.textDocument or {}
+capabilities.workspace = capabilities.workspace or {}
+capabilities.workspace.codeLens = vim.tbl_extend("force", capabilities.workspace.codeLens or {}, {
+	refreshSupport = true,
+})
+capabilities.workspace.inlayHint = vim.tbl_extend("force", capabilities.workspace.inlayHint or {}, {
+	refreshSupport = true,
+})
+
 vim.lsp.config("*", {
 	capabilities = capabilities,
 })

@@ -161,3 +161,20 @@ vim.api.nvim_create_autocmd({ "LspAttach", "BufEnter", "BufWritePost", "InsertLe
 		end)
 	end,
 })
+
+-- Servers announce that lens counts changed, for example after an edit adds a caller.
+local refresh = vim.lsp.handlers["workspace/codeLens/refresh"]
+vim.lsp.handlers["workspace/codeLens/refresh"] = function(err, result, ctx)
+	if type(refresh) == "function" then
+		refresh(err, result, ctx)
+	end
+	for bufnr in pairs(cache) do
+		if vim.api.nvim_buf_is_valid(bufnr) then
+			vim.defer_fn(function()
+				if vim.api.nvim_buf_is_valid(bufnr) then
+					fetch(bufnr)
+				end
+			end, 1500)
+		end
+	end
+end
