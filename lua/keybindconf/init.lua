@@ -16,6 +16,8 @@ wk.add({
 	{ "<leader>F", group = "Code formatting" },
 	{ "<leader>s", group = "Scratch" },
 	{ "<leader>T", group = "Terminal" },
+	{ "<leader>j", group = "Java" },
+	{ "<leader>c", group = "C#" },
 })
 
 require("keybindconf.buffer")
