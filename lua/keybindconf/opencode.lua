@@ -16,7 +16,8 @@ map({ "n", "x" }, "<leader>as", function()
 end, "OpenCode prompts and commands")
 map({ "n", "x" }, "<leader>ad", ask("@diagnostics: "), "Explain diagnostics")
 map({ "n", "x" }, "<leader>aq", ask("@quickfix: "), "Ask about quickfix")
-map("n", "<leader>at", toggle, "Toggle OpenCode")
+map("n", "<leader>at", toggle, "Toggle OpenCode (<C-.>)")
+map("n", "<C-.>", toggle, "Toggle OpenCode")
 
 -- Sending a range as an operator keeps dot repeat working, unlike a visual map.
 map({ "n", "x" }, "go", function()
