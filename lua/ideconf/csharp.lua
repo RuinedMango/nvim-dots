@@ -146,38 +146,44 @@ local function setup_maps(bufnr)
 	end, "Implementations", opts)
 end
 
--- Upstream neotest-dotnet reads captures[1] from iter_matches, which is nil on Neovim
--- 0.11+, so framework detection throws before any test is discovered.
-local function fix_framework_detection()
-	local discovery = require("neotest-dotnet.framework-discovery")
-	if discovery._ideconf_fixed then
-		return
+-- neotest-dotnet has three defects on Neovim 0.11+ that stop test discovery. Each
+-- patch is applied defensively and only changes behaviour when the defect shows up,
+-- so an upstream fix makes them no-ops. Delete the matching fix when the plugin
+-- starts returning a correct tree on its own:
+--   1. framework detection throws because iter_matches no longer indexes captures by number
+--   2. file scoped namespaces report a one line range, so neotest cannot nest the classes
+--   3. xunit post-processing recurses forever on [Theory] tests and invents child cases
+--      from tests whose names prefix each other, so it is skipped
+local function patch(module, field, wrapper)
+	local ok, target = pcall(require, module)
+	if not ok or not target or type(target[field]) ~= "function" then
+		return false
 	end
-	discovery._ideconf_fixed = true
-	local detect = discovery.get_test_framework_utils_from_source
-	discovery.get_test_framework_utils_from_source = function(source, custom)
-		local ok, framework = pcall(detect, source, custom)
-		if ok then
-			return framework
-		end
-		if source:find("%[TestMethod") then
-			return require("neotest-dotnet.mstest")
-		elseif source:find("%[Test%]") or source:find("%[TestCase") then
-			return require("neotest-dotnet.nunit")
-		end
-		return require("neotest-dotnet.xunit")
-	end
+	target[field] = wrapper(target[field])
+	return true
 end
 
--- A file scoped namespace covers one line in the tree, so neotest can't nest the
--- classes under it and drops every test in the file. Stretch it over the whole file.
+local function fix_framework_detection()
+	return patch("neotest-dotnet.framework-discovery", "get_test_framework_utils_from_source", function(detect)
+		return function(source, custom)
+			local ok, framework = pcall(detect, source, custom)
+			if ok then
+				return framework
+			end
+			if source:find("%[TestMethod") then
+				return require("neotest-dotnet.mstest")
+			elseif source:find("%[Test%]") or source:find("%[TestCase") then
+				return require("neotest-dotnet.nunit")
+			end
+			return require("neotest-dotnet.xunit")
+		end
+	end)
+end
+
 local function fix_file_scoped_namespaces()
 	for _, name in ipairs({ "xunit", "nunit", "mstest" }) do
-		local ok, framework = pcall(require, "neotest-dotnet." .. name)
-		if ok and framework.build_position and not framework._ideconf_namespace_fixed then
-			framework._ideconf_namespace_fixed = true
-			local build = framework.build_position
-			framework.build_position = function(file_path, source, captured)
+		patch("neotest-dotnet." .. name, "build_position", function(build)
+			return function(file_path, source, captured)
 				local position = build(file_path, source, captured)
 				local definition = captured and captured["namespace.definition"]
 				if
@@ -186,56 +192,33 @@ local function fix_file_scoped_namespaces()
 					and definition
 					and vim.treesitter.get_node_text(definition, source):find(";%s*$")
 				then
-					local lines = select(2, source:gsub("\n", "\n"))
-					position.range = { 0, 0, lines, 0 }
+					position.range = { 0, 0, select(2, source:gsub("\n", "\n")), 0 }
 				end
 				return position
 			end
-		end
+		end)
 	end
 end
 
--- xunit post-processing treats a test as parameterized whenever its name is a
--- prefix of another test name, which adds fake child cases. Nested tests are
--- only ever those fake cases here, so children under a test are dropped.
-local function fix_nested_tests()
-	local xunit = require("neotest-dotnet.xunit")
-	if xunit._ideconf_pruned then
-		return
-	end
-	xunit._ideconf_pruned = true
-	local post = xunit.post_process_tree_list
-	xunit.post_process_tree_list = function(tree, path)
-		local function prune(list)
-			if not vim.islist(list) then
-				return list
-			end
-			local data = list[1]
-			if data.type == "test" then
-				return { data }
-			end
-			local out = { data }
-			for i = 2, #list do
-				out[#out + 1] = prune(list[i])
-			end
-			return out
+local function skip_broken_post_processing()
+	return patch("neotest-dotnet.xunit", "post_process_tree_list", function()
+		return function(tree)
+			return tree
 		end
-		local processed = post(tree, path)
-		return require("neotest.types").Tree.from_list(prune(processed:to_list()), function(pos)
-			return pos.id
-		end)
-	end
+	end)
 end
 
 function M.enable()
 	fix_framework_detection()
 	fix_file_scoped_namespaces()
-	fix_nested_tests()
+	skip_broken_post_processing()
 	-- neotest parses tests in a child nvim started with -u NONE, which has neither the
 	-- c_sharp filetype mapping nor the fix above, so parsing runs in this process instead.
-	require("neotest.lib.subprocess").enabled = function()
-		return false
-	end
+	pcall(function()
+		require("neotest.lib.subprocess").enabled = function()
+			return false
+		end
+	end)
 	require("neotest").setup({
 		adapters = { require("neotest-dotnet") },
 		watch = {
