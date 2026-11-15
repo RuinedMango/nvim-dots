@@ -105,6 +105,22 @@ local function main_class_here()
 	return (pkg and pkg .. "." or "") .. name
 end
 
+local function setup_jvm_maps(bufnr)
+	local map = Utils.map
+	local opts = { buffer = bufnr }
+	local root = vim.fs.root(bufnr, markers) or vim.fn.getcwd()
+
+	map("n", "<leader>jf", function()
+		vim.lsp.buf.format({ bufnr = bufnr, async = false })
+	end, "Format buffer", opts)
+	map("n", "<leader>jb", function()
+		overseer_task("gradle build", { gradle_cmd(root), "build" }, root)
+	end, "Gradle build", opts)
+	map("n", "<leader>jr", function()
+		overseer_task("gradle run", { gradle_cmd(root), "run" }, root)
+	end, "Gradle run", opts)
+end
+
 local function setup_maps(bufnr)
 	local map = Utils.map
 	local opts = { buffer = bufnr }
@@ -119,7 +135,7 @@ local function setup_maps(bufnr)
 	end, "Organize imports", opts)
 	map("n", "<leader>jf", function()
 		jdtls.organize_imports(bufnr)
-		vim.lsp.buf.format({ bufnr = bufnr, async = true })
+		vim.lsp.buf.format({ bufnr = bufnr, async = false })
 	end, "Format buffer", opts)
 	map("n", "<leader>jd", function()
 		pick_main(root, function(main)
@@ -232,10 +248,18 @@ function M.enable()
 
 	vim.api.nvim_create_autocmd("LspAttach", {
 		group = vim.api.nvim_create_augroup("IdeJava", { clear = true }),
-		pattern = "*.java",
+		pattern = { "*.java", "*.kt", "*.kts", "*.groovy", "*.gradle" },
 		callback = function(event)
-			if vim.lsp.get_client_by_id(event.data.client_id).name == "jdtls" then
+			local name = vim.lsp.get_client_by_id(event.data.client_id).name
+			if name == "jdtls" then
 				setup_maps(event.buf)
+			elseif
+				name == "kotlin_lsp"
+				or name == "kotlin_language_server"
+				or name == "groovyls"
+				or name == "gradle_ls"
+			then
+				setup_jvm_maps(event.buf)
 			end
 		end,
 	})

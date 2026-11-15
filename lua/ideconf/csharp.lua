@@ -1,7 +1,7 @@
 local M = {}
 
 local markers = { "*.sln", "*.csproj", "*.fsproj", "global.json", "Directory.Build.props" }
-local maps = { "<leader>cn", "<leader>ct", "<leader>cb", "<leader>cr", "<leader>cd" }
+local maps = { "<leader>cn", "<leader>ct", "<leader>cb", "<leader>cr", "<leader>cd", "<leader>cf" }
 
 local function root_of(bufnr)
 	return vim.fs.root(bufnr, markers) or vim.fn.getcwd()
@@ -44,12 +44,104 @@ local function setup_maps(bufnr)
 	map("n", "<leader>cr", function()
 		overseer_task("dotnet run", { "dotnet", "run", "--project", root }, root)
 	end, "Run", opts)
+	map("n", "<leader>cf", function()
+		vim.lsp.buf.format({ bufnr = bufnr, async = false })
+	end, "Format", opts)
 	map("n", "<leader>cd", function()
-		require("dap").continue()
-	end, "Debug", opts)
+		require("neotest").run.run({ strategy = "dap" })
+	end, "Debug test", opts)
+end
+
+-- Upstream neotest-dotnet reads captures[1] from iter_matches, which is nil on Neovim
+-- 0.11+, so framework detection throws before any test is discovered.
+local function fix_framework_detection()
+	local discovery = require("neotest-dotnet.framework-discovery")
+	if discovery._ideconf_fixed then
+		return
+	end
+	discovery._ideconf_fixed = true
+	local detect = discovery.get_test_framework_utils_from_source
+	discovery.get_test_framework_utils_from_source = function(source, custom)
+		local ok, framework = pcall(detect, source, custom)
+		if ok then
+			return framework
+		end
+		if source:find("%[TestMethod") then
+			return require("neotest-dotnet.mstest")
+		elseif source:find("%[Test%]") or source:find("%[TestCase") then
+			return require("neotest-dotnet.nunit")
+		end
+		return require("neotest-dotnet.xunit")
+	end
+end
+
+-- A file scoped namespace covers one line in the tree, so neotest can't nest the
+-- classes under it and drops every test in the file. Stretch it over the whole file.
+local function fix_file_scoped_namespaces()
+	for _, name in ipairs({ "xunit", "nunit", "mstest" }) do
+		local ok, framework = pcall(require, "neotest-dotnet." .. name)
+		if ok and framework.build_position and not framework._ideconf_namespace_fixed then
+			framework._ideconf_namespace_fixed = true
+			local build = framework.build_position
+			framework.build_position = function(file_path, source, captured)
+				local position = build(file_path, source, captured)
+				local definition = captured and captured["namespace.definition"]
+				if
+					position
+					and position.type == "namespace"
+					and definition
+					and vim.treesitter.get_node_text(definition, source):find(";%s*$")
+				then
+					local lines = select(2, source:gsub("\n", "\n"))
+					position.range = { 0, 0, lines, 0 }
+				end
+				return position
+			end
+		end
+	end
+end
+
+-- xunit post-processing treats a test as parameterized whenever its name is a
+-- prefix of another test name, which adds fake child cases. Nested tests are
+-- only ever those fake cases here, so children under a test are dropped.
+local function fix_nested_tests()
+	local xunit = require("neotest-dotnet.xunit")
+	if xunit._ideconf_pruned then
+		return
+	end
+	xunit._ideconf_pruned = true
+	local post = xunit.post_process_tree_list
+	xunit.post_process_tree_list = function(tree, path)
+		local function prune(list)
+			if not vim.islist(list) then
+				return list
+			end
+			local data = list[1]
+			if data.type == "test" then
+				return { data }
+			end
+			local out = { data }
+			for i = 2, #list do
+				out[#out + 1] = prune(list[i])
+			end
+			return out
+		end
+		local processed = post(tree, path)
+		return require("neotest.types").Tree.from_list(prune(processed:to_list()), function(pos)
+			return pos.id
+		end)
+	end
 end
 
 function M.enable()
+	fix_framework_detection()
+	fix_file_scoped_namespaces()
+	fix_nested_tests()
+	-- neotest parses tests in a child nvim started with -u NONE, which has neither the
+	-- c_sharp filetype mapping nor the fix above, so parsing runs in this process instead.
+	require("neotest.lib.subprocess").enabled = function()
+		return false
+	end
 	require("neotest").setup({
 		adapters = { require("neotest-dotnet") },
 	})
