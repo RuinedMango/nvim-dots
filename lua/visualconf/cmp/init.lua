@@ -38,9 +38,7 @@ cmp.setup({
 			},
 		},
 
-		-- Minuet draws the inline suggestion now, so a second ghost from the menu
-		-- would sit on top of it.
-		ghost_text = { enabled = false },
+		ghost_text = { enabled = true },
 
 		menu = {
 			border = nil,
@@ -53,6 +51,7 @@ cmp.setup({
 			},
 		},
 		list = { selection = { preselect = true, auto_insert = false } },
+		trigger = { prefetch_on_insert = false },
 	},
 	sources = {
 		default = {
@@ -60,6 +59,17 @@ cmp.setup({
 			"path",
 			"buffer",
 			"snippets",
+			"minuet",
+		},
+		providers = {
+			minuet = {
+				name = "minuet",
+				module = "minuet.blink",
+				async = true,
+				-- Minuet's request timeout is 2500ms, so leave blink a little room.
+				timeout_ms = 3000,
+				score_offset = 50,
+			},
 		},
 	},
 	cmdline = {

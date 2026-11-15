@@ -75,27 +75,9 @@ require("minuet").setup({
 			},
 		},
 	},
+	-- Blink is the only frontend now, so no virtual text and no second set of
+	-- accept keys. Suggestions land in the normal completion menu.
 	virtualtext = {
-		auto_trigger_ft = {
-			"java",
-			"kotlin",
-			"groovy",
-			"go",
-			"cs",
-			"haxe",
-			"lua",
-			"typescript",
-			"javascript",
-			"python",
-		},
-		show_on_completion_menu = true,
-		keymap = {
-			accept = "<A-a>",
-			accept_line = "<A-l>",
-			accept_n_lines = "<A-z>",
-			next = "<A-n>",
-			prev = "<A-N>",
-			dismiss = "<A-e>",
-		},
+		auto_trigger_ft = {},
 	},
 })
