@@ -55,11 +55,11 @@ cmp.setup({
 	},
 	sources = {
 		default = {
+			"minuet",
 			"lsp",
 			"path",
 			"buffer",
 			"snippets",
-			"minuet",
 		},
 		providers = {
 			minuet = {
