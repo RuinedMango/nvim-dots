@@ -77,4 +77,5 @@ Plug("rmagatti/auto-session")
 
 Plug("folke/todo-comments.nvim")
 Plug("nickjvandyke/opencode.nvim")
+Plug("milanglacier/minuet-ai.nvim")
 vim.call("plug#end")

@@ -38,7 +38,9 @@ cmp.setup({
 			},
 		},
 
-		ghost_text = { enabled = true },
+		-- Minuet draws the inline suggestion now, so a second ghost from the menu
+		-- would sit on top of it.
+		ghost_text = { enabled = false },
 
 		menu = {
 			border = nil,
