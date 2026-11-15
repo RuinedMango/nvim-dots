@@ -168,20 +168,106 @@ Utils.map("n", "<leader>lC", function()
 end, "Toggle code lenses")
 
 local hints_off = {}
+-- Hints render only within this many lines of the cursor; the server still answers for the whole
+-- buffer, so the response gets trimmed here instead.
+local HINT_RADIUS = 3
+local hint_timers = {}
+local hint_lines = {}
 
-local function enable_hints(bufnr)
+local default_hint_handler = vim.lsp.handlers["textDocument/inlayHint"]
+
+local function cursor_line(bufnr)
+	local win = vim.api.nvim_get_current_win()
+	if vim.api.nvim_win_get_buf(win) ~= bufnr then
+		win = vim.fn.bufwinid(bufnr)
+	end
+	if win == -1 then
+		return nil
+	end
+	return vim.api.nvim_win_get_cursor(win)[1] - 1
+end
+
+-- The builtin refresh always asks for the whole buffer, so trim its answer to the cursor window.
+vim.lsp.handlers["textDocument/inlayHint"] = function(err, result, ctx)
+	local line = cursor_line(ctx.bufnr)
+	if not err and type(result) == "table" and line then
+		result = vim.tbl_filter(function(hint)
+			return math.abs(hint.position.line - line) <= HINT_RADIUS
+		end, result)
+	end
+	return default_hint_handler(err, result, ctx)
+end
+
+-- Re-enabling clears the builtin bookkeeping; without that its decorator skips lines it already
+-- drew and our trimmed answer never shows up.
+local function request_hints(bufnr)
 	if hints_off[bufnr] or not vim.api.nvim_buf_is_valid(bufnr) then
 		return
 	end
 	vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
 end
 
+local function schedule_hints(bufnr)
+	local timer = hint_timers[bufnr]
+	if not timer then
+		timer = assert(vim.uv.new_timer())
+		hint_timers[bufnr] = timer
+	end
+	timer:stop()
+	timer:start(
+		80,
+		0,
+		vim.schedule_wrap(function()
+			if vim.api.nvim_buf_is_valid(bufnr) then
+				request_hints(bufnr)
+			end
+		end)
+	)
+end
+
+local function enable_hints(bufnr)
+	if hints_off[bufnr] or not vim.api.nvim_buf_is_valid(bufnr) then
+		return
+	end
+	hint_lines[bufnr] = cursor_line(bufnr)
+	request_hints(bufnr)
+end
+
 Utils.map("n", "<leader>lI", function()
 	local bufnr = vim.api.nvim_get_current_buf()
-	local on = vim.lsp.inlay_hint.is_enabled({ bufnr = bufnr })
-	hints_off[bufnr] = not on or nil
-	vim.lsp.inlay_hint.enable(not on, { bufnr = bufnr })
+	if vim.lsp.inlay_hint.is_enabled({ bufnr = bufnr }) then
+		hints_off[bufnr] = true
+		vim.lsp.inlay_hint.enable(false, { bufnr = bufnr })
+	else
+		hints_off[bufnr] = nil
+		enable_hints(bufnr)
+	end
 end, "Toggle inlay hints")
+
+vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI" }, {
+	group = group,
+	callback = function(event)
+		local line = cursor_line(event.buf)
+		if not line or hint_lines[event.buf] == line then
+			return
+		end
+		hint_lines[event.buf] = line
+		schedule_hints(event.buf)
+	end,
+})
+
+vim.api.nvim_create_autocmd("BufDelete", {
+	group = group,
+	callback = function(event)
+		local timer = hint_timers[event.buf]
+		if timer then
+			timer:stop()
+			hint_timers[event.buf] = nil
+		end
+		hint_lines[event.buf] = nil
+		hints_off[event.buf] = nil
+	end,
+})
 
 vim.api.nvim_create_autocmd({ "LspAttach", "BufEnter", "BufWritePost", "InsertLeave" }, {
 	group = group,
