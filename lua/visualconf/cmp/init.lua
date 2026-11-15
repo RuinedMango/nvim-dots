@@ -60,6 +60,9 @@ cmp.setup({
 			"snippets",
 		},
 	},
+	cmdline = {
+		enabled = true,
+	},
 	signature = {
 		enabled = true,
 		trigger = {

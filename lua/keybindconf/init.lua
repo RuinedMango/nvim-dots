@@ -18,6 +18,7 @@ wk.add({
 	{ "<leader>T", group = "Terminal" },
 	{ "<leader>j", group = "Java" },
 	{ "<leader>c", group = "C#" },
+	{ "<leader>x", group = "Problems" },
 })
 
 require("keybindconf.buffer")
@@ -30,6 +31,7 @@ require("keybindconf.oil")
 require("keybindconf.renamer")
 require("keybindconf.lsp")
 require("keybindconf.dap")
+require("keybindconf.trouble")
 require("keybindconf.conform")
 require("keybindconf.scratch")
 require("keybindconf.terminal")
