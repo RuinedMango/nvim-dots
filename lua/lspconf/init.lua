@@ -45,4 +45,19 @@ if #bundles > 0 then
 	vim.lsp.config("jdtls", { init_options = { bundles = bundles } })
 end
 
+-- Ask jdtls for every hint it can produce: parameter names on all arguments, parameter types on
+-- lambdas, inferred types on var locals, and the argument behind each formatter specifier.
+vim.lsp.config("jdtls", {
+	settings = {
+		java = {
+			inlayHints = {
+				parameterNames = { enabled = "all" },
+				parameterTypes = { enabled = true },
+				variableTypes = { enabled = true },
+				formatParameters = { enabled = true },
+			},
+		},
+	},
+})
+
 require("lspconf.lenses")
