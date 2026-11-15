@@ -4,10 +4,9 @@ local Terminal = require("toggleterm.terminal").Terminal
 -- this window never interrupts one that is already running.
 local tui = Terminal:new({
 	cmd = "opencode",
-	direction = "float",
+	direction = "vertical",
 	hidden = true,
 	close_on_exit = false,
-	float_opts = { border = "rounded" },
 	on_open = function(term)
 		vim.keymap.set({ "n", "t" }, "<C-.>", function()
 			term:close()
@@ -16,10 +15,23 @@ local tui = Terminal:new({
 	end,
 })
 
+-- toggleterm ignores `size` on the terminal itself, and a width passed on every
+-- toggle would override one you resized by hand. Seed 50 columns once, then let
+-- the persisted size take over.
+local seeded = false
+local function toggle_tui()
+	if seeded then
+		tui:toggle()
+	else
+		seeded = true
+		tui:toggle(50)
+	end
+end
+
 vim.g.opencode_opts = {
 	server = {
 		start = function()
-			tui:toggle()
+			toggle_tui()
 		end,
 	},
 }
@@ -47,7 +59,7 @@ vim.api.nvim_create_autocmd("VimEnter", {
 local M = {}
 
 function M.toggle()
-	tui:toggle()
+	toggle_tui()
 end
 
 return M
