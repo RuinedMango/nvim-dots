@@ -72,6 +72,12 @@ function M.enable(mode, root, manual)
 	if M.state[mode] then
 		return
 	end
+	-- Only one mode at a time: enabling one turns the other off.
+	for other, on in pairs(M.state) do
+		if on and other ~= mode then
+			M.disable(other)
+		end
+	end
 	M.state[mode] = true
 	if manual then
 		M.manual[mode] = true
