@@ -105,6 +105,33 @@ local function run(lens)
 	end
 end
 
+-- jdtls turns its "N references" lens into a client-side command that fills the quickfix list
+-- and opens it. Send that command to fzf-lua instead, so a lens and <leader>xr look the same.
+local function show_references(command)
+	-- executeClientCommand hands over the bare argument list, exec_cmd the whole command.
+	local arguments = command.arguments or command
+	local uri, position = arguments[1], arguments[2]
+	if type(uri) ~= "string" or type(position) ~= "table" then
+		return
+	end
+	require("fzf-lua").lsp_references({
+		async_or_timeout = 10000,
+		lsp_params = {
+			textDocument = { uri = uri },
+			position = position,
+			context = { includeDeclaration = true },
+		},
+	})
+end
+
+-- nvim-jdtls installs its own version when it loads, so take the slot back once the server attaches.
+local function install_commands(client_id)
+	local client = vim.lsp.get_client_by_id(client_id)
+	if client and client.name == "jdtls" then
+		vim.lsp.commands["java.show.references"] = show_references
+	end
+end
+
 Utils.map("n", "<leader>lc", function()
 	local lenses = lenses_on_cursor()
 	if #lenses == 0 then
@@ -164,6 +191,7 @@ vim.api.nvim_create_autocmd({ "LspAttach", "BufEnter", "BufWritePost", "InsertLe
 			return
 		end
 		if event.event == "LspAttach" then
+			install_commands(event.data.client_id)
 			enable_hints(bufnr)
 			-- Servers such as jdtls register inlay hints after the handshake, so ask again shortly after.
 			vim.defer_fn(function()
