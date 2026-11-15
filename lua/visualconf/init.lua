@@ -16,13 +16,31 @@ vim.opt.tabstop = 4
 vim.opt.shiftwidth = 4
 vim.opt.wrap = false
 vim.opt.number = true
+vim.opt.relativenumber = true
+vim.opt.numberwidth = 5
 vim.opt.expandtab = false
 vim.opt.ignorecase = false
 vim.opt.smartcase = false
 vim.opt.scrolloff = 5
 vim.opt.sidescrolloff = 8
 vim.opt.updatetime = 300
-vim.opt.timeoutlen = 400
+vim.opt.timeoutlen = 250
+
+-- Relative numbers within three lines of the cursor, absolute numbers past that.
+-- 'relativenumber' stays on only so the column repaints when the cursor moves.
+local function number_column()
+	if vim.v.virtnum ~= 0 then
+		return ""
+	end
+
+	local distance = math.abs(vim.v.relnum)
+	local value = (distance > 0 and distance <= 3) and distance or vim.v.lnum
+
+	return string.format("%" .. vim.wo.numberwidth .. "d ", value)
+end
+
+_G.HybridNumberColumn = number_column
+vim.wo.statuscolumn = "%s%=%{v:lua.HybridNumberColumn()}"
 
 -- Only enable the clipboard when a provider exists.
 local ok, clipboard_provider = pcall(vim.fn["provider#clipboard#Executable"])

@@ -29,6 +29,8 @@ Plug("XXiaoA/atone.nvim")
 Plug("smoka7/multicursors.nvim")
 Plug("altermo/ultimate-autopair.nvim")
 Plug("kylechui/nvim-surround")
+Plug("MunifTanjim/nui.nvim")
+Plug("m4xshen/hardtime.nvim")
 
 Plug("nvim-lua/plenary.nvim")
 Plug("nvimtools/hydra.nvim")
