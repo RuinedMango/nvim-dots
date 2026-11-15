@@ -77,5 +77,7 @@ require("mason-lspconfig").setup({
 require("mason-nvim-dap").setup({
 	automatic_installation = false,
 	ensure_installed = { "delve", "javadbg", "javatest", "coreclr" },
-	handlers = {},
+	-- coreclr is installed for its netcoredbg binary; the C# IDE mode registers its own
+	-- adapter and configs so the toggle can turn them off.
+	handlers = { coreclr = function() end },
 })

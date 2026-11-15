@@ -58,21 +58,28 @@ function M.enable()
 	dap.adapters.netcoredbg = {
 		type = "executable",
 		command = vim.fn.exepath("netcoredbg"),
-		args = { "--interactive" },
+		args = { "--interpreter=vscode" },
 	}
 
-	local root = root_of(0)
-	dap.configurations.cs = {
-		{
-			type = "netcoredbg",
-			request = "launch",
-			name = "Launch project",
-			program = function()
-				return pick_dll(root)
-			end,
-			cwd = root,
-		},
-	}
+	-- dap resolves no functions of its own, so the built assembly is looked up when the
+	-- config is picked, not when the mode turns on.
+	dap.providers.configs["ideconf-csharp"] = function()
+		local root = root_of(0)
+		local dll = pick_dll(root)
+		if not dll then
+			vim.notify("No built assembly under " .. root .. "/bin, build the project first", vim.log.levels.WARN)
+			return {}
+		end
+		return {
+			{
+				type = "netcoredbg",
+				request = "launch",
+				name = "Launch " .. vim.fs.basename(dll),
+				program = dll,
+				cwd = root,
+			},
+		}
+	end
 
 	vim.api.nvim_create_autocmd("LspAttach", {
 		group = vim.api.nvim_create_augroup("IdeCsharp", { clear = true }),
@@ -93,6 +100,7 @@ end
 
 function M.cleanup()
 	pcall(vim.api.nvim_del_augroup_by_name, "IdeCsharp")
+	require("dap").providers.configs["ideconf-csharp"] = nil
 	for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
 		for _, lhs in ipairs(maps) do
 			pcall(vim.api.nvim_buf_del_keymap, bufnr, "n", lhs)
