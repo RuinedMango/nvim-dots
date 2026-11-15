@@ -194,7 +194,15 @@ function M.enable()
 	vim.list_extend(bundles, jars("java%-debug.*%.jar$"))
 	vim.list_extend(bundles, jars("java%-test.*%.jar$"))
 
-	require("neotest").setup({ adapters = { require("neotest-java") } })
+	require("neotest").setup({
+		adapters = { require("neotest-java") },
+		watch = {
+			symbol_queries = {
+				c_sharp = "(using_directive) @symbol",
+				java = "(import_declaration) @symbol",
+			},
+		},
+	})
 	jdtls.setup_dap({ bundles = bundles, hotcodereplace = "auto" })
 	local dap = require("dap")
 	-- nvim-jdtls enriches every config as if it were a launch, which leaves attach configs

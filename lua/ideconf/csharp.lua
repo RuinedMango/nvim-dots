@@ -1,7 +1,21 @@
 local M = {}
 
 local markers = { "*.sln", "*.csproj", "*.fsproj", "global.json", "Directory.Build.props" }
-local maps = { "<leader>cn", "<leader>ct", "<leader>cb", "<leader>cr", "<leader>cd", "<leader>cf" }
+local maps = {
+	"<leader>co",
+	"<leader>cf",
+	"<leader>cd",
+	"<leader>cD",
+	"<leader>cn",
+	"<leader>ct",
+	"<leader>ca",
+	"<leader>cs",
+	"<leader>cw",
+	"<leader>cb",
+	"<leader>cr",
+	"<leader>cc",
+	"<leader>ci",
+}
 
 local function root_of(bufnr)
 	return vim.fs.root(bufnr, markers) or vim.fn.getcwd()
@@ -9,9 +23,19 @@ end
 
 local function pick_dll(root)
 	local found = vim.fs.find(function(name)
-		return name:match("%.dll$") ~= nil and not name:match("^System%.")
-	end, { path = vim.fs.joinpath(root, "bin"), type = "file" })
+		return name:match("%.dll$") ~= nil
+			and not name:match("^System%.")
+			and not name:match("^Microsoft%.")
+			and not name:match("^xunit%.")
+			and not name:match("^testhost%.")
+	end, { path = vim.fs.joinpath(root, "bin"), type = "file", limit = math.huge })
 	table.sort(found)
+	local base = vim.fs.basename(root)
+	for _, path in ipairs(found) do
+		if vim.fs.basename(path) == base .. ".dll" then
+			return path
+		end
+	end
 	return found[#found]
 end
 
@@ -25,6 +49,32 @@ local function overseer_task(name, cmd, cwd)
 			components = { "default" },
 		})
 		:start()
+end
+
+local function organize_usings(bufnr)
+	local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+	local first, last
+	for i, line in ipairs(lines) do
+		if line:match("^using [%w_%.]+;") or line:match("^using static ") or line:match("^using [%w_%.]+ = ") then
+			first = first or i
+			last = i
+		elseif first then
+			break
+		end
+	end
+	if not first then
+		return
+	end
+	local block, seen = {}, {}
+	for i = first, last do
+		local line = lines[i]
+		if not seen[line] then
+			seen[line] = true
+			block[#block + 1] = line
+		end
+	end
+	table.sort(block)
+	vim.api.nvim_buf_set_lines(bufnr, first - 1, last, false, block)
 end
 
 local function setup_maps(bufnr)
@@ -44,12 +94,56 @@ local function setup_maps(bufnr)
 	map("n", "<leader>cr", function()
 		overseer_task("dotnet run", { "dotnet", "run", "--project", root }, root)
 	end, "Run", opts)
+	map("n", "<leader>co", function()
+		organize_usings(bufnr)
+	end, "Organize usings", opts)
 	map("n", "<leader>cf", function()
+		organize_usings(bufnr)
 		vim.lsp.buf.format({ bufnr = bufnr, async = false })
-	end, "Format", opts)
+	end, "Format buffer", opts)
 	map("n", "<leader>cd", function()
-		require("neotest").run.run({ strategy = "dap" })
-	end, "Debug test", opts)
+		local dll = pick_dll(root)
+		if not dll then
+			vim.notify("No built assembly under " .. root .. "/bin, build the project first", vim.log.levels.WARN)
+			return
+		end
+		require("dap").run({
+			type = "netcoredbg",
+			request = "launch",
+			name = "Launch " .. vim.fs.basename(dll),
+			program = dll,
+			cwd = root,
+		})
+	end, "Debug main", opts)
+	map("n", "<leader>cD", function()
+		local ok, err = pcall(require("neotest").run.run, { vim.fn.expand("%"), strategy = "dap" })
+		if not ok then
+			vim.notify("Test debug failed: " .. tostring(err), vim.log.levels.ERROR)
+		end
+	end, "Debug test file", opts)
+	map("n", "<leader>ca", function()
+		require("neotest").run.run(root)
+	end, "All tests", opts)
+	map("n", "<leader>cs", function()
+		pcall(require("neotest").summary.toggle)
+	end, "Test summary", opts)
+	map("n", "<leader>cw", function()
+		pcall(require("neotest").watch.toggle, vim.fn.expand("%"))
+	end, "Watch tests", opts)
+	map("n", "<leader>cc", function()
+		for _, path in
+			ipairs(vim.fs.find(function(name)
+				return name:match("%.csproj$") ~= nil or name:match("%.fsproj$") ~= nil
+			end, { path = root, upward = true, type = "file", limit = 1 }))
+		do
+			overseer_task("dotnet build", { "dotnet", "build", path }, vim.fs.dirname(path))
+			return
+		end
+		overseer_task("dotnet build", { "dotnet", "build" }, root)
+	end, "Compile project", opts)
+	map("n", "<leader>ci", function()
+		vim.lsp.buf.implementation()
+	end, "Implementations", opts)
 end
 
 -- Upstream neotest-dotnet reads captures[1] from iter_matches, which is nil on Neovim
@@ -144,6 +238,12 @@ function M.enable()
 	end
 	require("neotest").setup({
 		adapters = { require("neotest-dotnet") },
+		watch = {
+			symbol_queries = {
+				c_sharp = "(using_directive) @symbol",
+				java = "(import_declaration) @symbol",
+			},
+		},
 	})
 
 	local dap = require("dap")
