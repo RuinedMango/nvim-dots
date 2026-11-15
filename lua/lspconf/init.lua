@@ -60,4 +60,22 @@ vim.lsp.config("jdtls", {
 	},
 })
 
+-- gopls leaves every hint off unless asked, so turn the whole set on.
+vim.lsp.config("gopls", {
+	settings = {
+		gopls = {
+			hints = {
+				assignVariableTypes = true,
+				compositeLiteralFields = true,
+				compositeLiteralTypes = true,
+				constantValues = true,
+				functionTypeParameters = true,
+				ignoredError = true,
+				parameterNames = true,
+				rangeVariableTypes = true,
+			},
+		},
+	},
+})
+
 require("lspconf.lenses")

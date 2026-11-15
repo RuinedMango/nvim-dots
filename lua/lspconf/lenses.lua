@@ -309,4 +309,5 @@ vim.lsp.handlers["workspace/codeLens/refresh"] = function(err, result, ctx)
 			end, 1500)
 		end
 	end
+	return vim.NIL
 end

@@ -45,6 +45,13 @@ local config = {
 	settings = {
 		haxe = {
 			executable = "haxe",
+			inlayHints = {
+				variableTypes = true,
+				parameterNames = true,
+				parameterTypes = true,
+				functionReturnTypes = true,
+				conditionals = true,
+			},
 		},
 	},
 
