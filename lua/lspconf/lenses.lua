@@ -140,8 +140,20 @@ Utils.map("n", "<leader>lC", function()
 	end
 end, "Toggle code lenses")
 
+local hints_off = {}
+
+local function enable_hints(bufnr)
+	if hints_off[bufnr] or not vim.api.nvim_buf_is_valid(bufnr) then
+		return
+	end
+	vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
+end
+
 Utils.map("n", "<leader>lI", function()
-	vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = 0 }), { bufnr = 0 })
+	local bufnr = vim.api.nvim_get_current_buf()
+	local on = vim.lsp.inlay_hint.is_enabled({ bufnr = bufnr })
+	hints_off[bufnr] = not on or nil
+	vim.lsp.inlay_hint.enable(not on, { bufnr = bufnr })
 end, "Toggle inlay hints")
 
 vim.api.nvim_create_autocmd({ "LspAttach", "BufEnter", "BufWritePost", "InsertLeave" }, {
@@ -152,7 +164,13 @@ vim.api.nvim_create_autocmd({ "LspAttach", "BufEnter", "BufWritePost", "InsertLe
 			return
 		end
 		if event.event == "LspAttach" then
-			vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
+			enable_hints(bufnr)
+			-- Servers such as jdtls register inlay hints after the handshake, so ask again shortly after.
+			vim.defer_fn(function()
+				enable_hints(bufnr)
+			end, 2000)
+		else
+			enable_hints(bufnr)
 		end
 		vim.schedule(function()
 			if vim.api.nvim_buf_is_valid(bufnr) then
