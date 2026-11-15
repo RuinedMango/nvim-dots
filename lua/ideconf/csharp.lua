@@ -17,8 +17,16 @@ local maps = {
 	"<leader>ci",
 }
 
+local function is_marker(name)
+	return name:match("%.sln$") ~= nil
+		or name:match("%.csproj$") ~= nil
+		or name:match("%.fsproj$") ~= nil
+		or name == "global.json"
+		or name == "Directory.Build.props"
+end
+
 local function root_of(bufnr)
-	return vim.fs.root(bufnr, markers) or vim.fn.getcwd()
+	return vim.fs.root(bufnr, is_marker) or vim.fn.getcwd()
 end
 
 local function pick_dll(root)

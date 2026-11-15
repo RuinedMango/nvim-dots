@@ -38,16 +38,33 @@ table.insert(M.cleanup.csharp, function()
 	require("ideconf.csharp").cleanup()
 end)
 
+-- Marker names may contain globs (*.csproj). vim.fs.find compares names literally,
+-- so globs are turned into patterns before matching.
+local function matches(name, marker)
+	return name == marker or name:match("^" .. vim.pesc(marker):gsub("%%%*", ".*") .. "$") ~= nil
+end
+
 local function find_root()
 	local dir = vim.fs.dirname(vim.api.nvim_buf_get_name(0))
 	if not dir or dir == "" then
 		dir = vim.fn.getcwd()
 	end
+	local best
 	for name, mode in pairs(modes) do
-		local found = vim.fs.find(mode.markers, { path = dir, upward = true, type = "file" })[1]
+		local found = vim.fs.find(function(file)
+			return vim.iter(mode.markers):any(function(marker)
+				return matches(file, marker)
+			end)
+		end, { path = dir, upward = true, type = "file" })[1]
 		if found then
-			return name, vim.fs.dirname(found)
+			local root = vim.fs.dirname(found)
+			if not best or #root > #best.root then
+				best = { name = name, root = root }
+			end
 		end
+	end
+	if best then
+		return best.name, best.root
 	end
 end
 
