@@ -33,6 +33,14 @@ local function tasks()
 	return running > 0 and " " .. running or ""
 end
 
+local function opencode_status()
+	local ok, status = pcall(require, "opencode.events.status")
+	if not ok or not status.url then
+		return ""
+	end
+	return require("opencode").statusline()
+end
+
 -- Counting walks every position, so it is cached and only shown while it matters.
 local test_cache = { at = 0, count = 0, running = 0 }
 local function tests()
@@ -99,7 +107,7 @@ require("lualine").setup({
 		lualine_a = { "mode" },
 		lualine_b = { "branch", "diff", "diagnostics" },
 		lualine_c = { pomo },
-		lualine_x = { dap_status, tests, tasks, "filetype" },
+		lualine_x = { dap_status, tests, tasks, opencode_status, "filetype" },
 		lualine_y = { "lsp_status" },
 		lualine_z = { "location" },
 	},

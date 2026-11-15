@@ -3,6 +3,7 @@ vim.g.mapleader = " "
 local wk = require("which-key")
 
 wk.add({
+	{ "<leader>a", group = "OpenCode" },
 	{ "<leader>b", group = "Buffer" },
 	{ "<leader>t", group = "Time" },
 	{ "<leader>g", group = "Git" },
@@ -36,6 +37,7 @@ require("keybindconf.problems")
 require("keybindconf.conform")
 require("keybindconf.scratch")
 require("keybindconf.terminal")
+require("keybindconf.opencode")
 require("keybindconf.session")
 require("keybindconf.undo")
 
