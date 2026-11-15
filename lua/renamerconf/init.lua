@@ -1,4 +1,11 @@
 local mappings_utils = require("renamer.mappings.utils")
+
+-- renamer.nvim still asks vim.lsp.buf_get_clients, which stopped reporting attached clients
+-- after Neovim 0.11, so every rename bailed out with "no LSP client found".
+require("renamer.utils").are_lsp_clients_running = function()
+	return #vim.lsp.get_clients({ bufnr = 0 }) > 0
+end
+
 require("renamer").setup({
 	title = "",
 	padding = {
