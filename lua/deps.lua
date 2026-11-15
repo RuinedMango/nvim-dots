@@ -67,8 +67,6 @@ Plug("mfussenegger/nvim-dap")
 Plug("theHamsta/nvim-dap-virtual-text")
 Plug("filipdutescu/renamer.nvim")
 
-Plug("folke/trouble.nvim")
-
 Plug("akinsho/toggleterm.nvim")
 
 Plug("stevearc/conform.nvim")
