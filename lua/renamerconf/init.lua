@@ -6,6 +6,36 @@ require("renamer.utils").are_lsp_clients_running = function()
 	return #vim.lsp.get_clients({ bufnr = 0 }) > 0
 end
 
+-- Its health check still calls the health#report_* functions Neovim removed,
+-- so point that table at the current API and :checkhealth renamer works again.
+local has_health, renamer_health = pcall(require, "renamer.health")
+if has_health then
+	renamer_health.report = {
+		start = vim.health.start,
+		ok = vim.health.ok,
+		warn = vim.health.warn,
+		error = vim.health.error,
+		info = vim.health.info,
+	}
+
+	-- checkhealth runs in a scratch buffer with no client, so the plugin's "no
+	-- LSP client" line fails by construction. Answer it with "any client running".
+	local check = renamer_health.check
+	renamer_health.check = function()
+		local any = #vim.lsp.get_clients() > 0
+		local utils = require("renamer.utils")
+		local previous = utils.are_lsp_clients_running
+		utils.are_lsp_clients_running = function()
+			return any
+		end
+		local ok, err = pcall(check)
+		utils.are_lsp_clients_running = previous
+		if not ok then
+			error(err)
+		end
+	end
+end
+
 require("renamer").setup({
 	title = "",
 	padding = {

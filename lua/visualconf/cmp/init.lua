@@ -74,6 +74,8 @@ cmp.setup({
 	},
 	cmdline = {
 		enabled = true,
+		-- Code suggestions in the `:` line are noise, so minuet stays out here.
+		sources = { default = { "buffer", "path", "cmdline" } },
 	},
 	signature = {
 		enabled = true,

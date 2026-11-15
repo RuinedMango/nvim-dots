@@ -24,7 +24,7 @@ vim.opt.smartcase = false
 vim.opt.scrolloff = 5
 vim.opt.sidescrolloff = 8
 vim.opt.updatetime = 300
-vim.opt.timeoutlen = 250
+vim.opt.timeoutlen = 300
 
 -- Relative numbers within three lines of the cursor, absolute numbers past that.
 -- 'relativenumber' stays on only so the column repaints when the cursor moves.

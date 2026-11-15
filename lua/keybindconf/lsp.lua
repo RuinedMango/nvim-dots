@@ -13,7 +13,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		local opts = { buffer = event.buf }
 
 		map("n", "<leader>ld", vim.lsp.buf.definition, "Go to definition (gd)", opts)
-		map("n", "<leader>lr", fzf("lsp_references"), "References (grr)", opts)
 		map("n", "<leader>lh", vim.lsp.buf.hover, "Hover documentation (K)", opts)
 		map("n", "<leader>li", fzf("lsp_implementations"), "Implementation (gri)", opts)
 		map("n", "<leader>lt", fzf("lsp_typedefs"), "Type definition (grt)", opts)
@@ -38,7 +37,5 @@ vim.api.nvim_create_autocmd("LspAttach", {
 local diagnostics = require("diagnosticconf")
 
 -- Global: diagnostics exist without a server.
-map("n", "<leader>lx", fzf("diagnostics_document"), "Buffer diagnostics (gl)")
-map("n", "<leader>lX", fzf("diagnostics_workspace"), "Workspace diagnostics")
 map("n", "gl", fzf("diagnostics_document"), "Buffer diagnostics")
 map("n", "<leader>lv", diagnostics.toggle_virtual_lines, "Toggle diagnostic lines")

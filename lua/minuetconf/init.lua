@@ -34,10 +34,9 @@ end
 -- Go wants a stable session id per conversation, and it feeds prompt caching.
 local session = vim.fn.sha256(tostring(vim.fn.getpid()) .. vim.uv.hrtime()):sub(1, 32)
 
-if not token() then
-	vim.notify("Minuet: no OpenCode Go credential found", vim.log.levels.WARN)
-	return
-end
+-- No credential check here: it costs a shell call on every launch, and the
+-- predicate below already refuses requests without a token.
+local warned = false
 
 require("minuet").setup({
 	provider = "openai_compatible",
@@ -47,7 +46,12 @@ require("minuet").setup({
 	context_window = 12000,
 	enable_predicates = {
 		function()
-			return token() ~= nil
+			local found = token() ~= nil
+			if not found and not warned then
+				warned = true
+				vim.notify("Minuet: no OpenCode Go credential found", vim.log.levels.WARN)
+			end
+			return found
 		end,
 	},
 	provider_options = {

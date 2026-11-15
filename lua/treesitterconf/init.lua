@@ -16,6 +16,12 @@ require("nvim-treesitter-textobjects").setup({
 	move = { set_jumps = true },
 })
 
+-- gopls lists gotmpl as one of its filetypes, but Neovim never assigns it, so
+-- the LSP health check flagged it as unknown. Teach the detector the extension
+-- and let go highlight it.
+vim.filetype.add({ extension = { gotmpl = "gotmpl" } })
+vim.treesitter.language.register("go", "gotmpl")
+
 local function select_textobject(capture)
 	return function()
 		require("nvim-treesitter-textobjects.select").select_textobject(capture, "textobjects")
