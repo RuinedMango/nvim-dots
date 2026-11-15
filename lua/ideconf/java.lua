@@ -4,6 +4,9 @@ local mason = vim.fs.joinpath(vim.fn.stdpath("data"), "mason", "packages")
 
 local markers = { "settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts", "pom.xml" }
 
+local adapter_wrapped = false
+local adapter_base
+
 local map_keys = {
 	"<leader>jo",
 	"<leader>jf",
@@ -124,15 +127,13 @@ local function setup_maps(bufnr)
 		end)
 	end, "Debug", opts)
 	map("n", "<leader>jD", function()
-		-- nvim-jdtls attaches its own debugger to the JUnit run, which neotest's dap
-		-- strategy never reaches because jdtls ignores the port neotest hands over.
-		local ok, err = pcall(function()
-			require("jdtls").test_nearest_method()
-		end)
+		-- neotest opens the test JVM itself and hands over its JDWP port; the java
+		-- adapter below attaches straight to it.
+		local ok, err = pcall(neotest().run.run, { vim.fn.expand("%"), strategy = "dap" })
 		if not ok then
 			vim.notify("Test debug failed: " .. tostring(err), vim.log.levels.ERROR)
 		end
-	end, "Debug nearest test", opts)
+	end, "Debug test file", opts)
 	map("n", "<leader>jn", function()
 		neotest().run.run()
 	end, "Nearest test", opts)
@@ -179,9 +180,38 @@ function M.enable()
 
 	require("neotest").setup({ adapters = { require("neotest-java") } })
 	jdtls.setup_dap({ bundles = bundles, hotcodereplace = "auto" })
+	local dap = require("dap")
+	-- nvim-jdtls enriches every config as if it were a launch, which leaves attach configs
+	-- stuck before the session starts. Attach requests only need the debug bridge port.
+	if not adapter_wrapped then
+		adapter_wrapped = true
+		adapter_base = dap.adapters.java
+		dap.adapters.java = function(callback, config)
+			if config.request ~= "attach" then
+				return adapter_base(callback, config)
+			end
+			local client = vim.tbl_filter(function(c)
+				return c.config and c.config.root_dir == config.cwd
+			end, vim.lsp.get_clients({ name = "jdtls" }))[1] or vim.lsp.get_clients({ name = "jdtls" })[1]
+			if not client then
+				vim.notify("No jdtls client to attach through", vim.log.levels.ERROR)
+				return
+			end
+			-- JDWP listens on IPv4 only, and localhost resolves to ::1 first on this host.
+			config.hostName = "127.0.0.1"
+			local bufnr = next(client.attached_buffers) or vim.api.nvim_get_current_buf()
+			client:exec_cmd({ command = "vscode.java.startDebugSession" }, { bufnr = bufnr }, function(err, port)
+				if err or not port then
+					vim.notify("Could not start the java debug bridge: " .. vim.inspect(err), vim.log.levels.ERROR)
+					return
+				end
+				callback({ type = "server", host = "127.0.0.1", port = port })
+			end)
+		end
+	end
 
 	local root = vim.fs.root(0, markers) or vim.fn.getcwd()
-	require("dap").configurations.java = {
+	dap.configurations.java = {
 		{
 			type = "java",
 			request = "launch",
@@ -226,6 +256,11 @@ function M.cleanup()
 		for _, lhs in ipairs(map_keys) do
 			pcall(vim.api.nvim_buf_del_keymap, bufnr, "n", lhs)
 		end
+	end
+	if adapter_wrapped and adapter_base then
+		require("dap").adapters.java = adapter_base
+		adapter_wrapped = false
+		adapter_base = nil
 	end
 end
 
