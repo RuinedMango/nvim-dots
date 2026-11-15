@@ -21,3 +21,13 @@ end, "Step out")
 map("n", "<leader>dt", function()
 	require("dap").terminate()
 end, "Terminate")
+
+local function picker(name)
+	return function()
+		require("fzf-lua")[name]()
+	end
+end
+
+map("n", "<leader>dB", picker("dap_breakpoints"), "Breakpoints")
+map("n", "<leader>dV", picker("dap_variables"), "Variables")
+map("n", "<leader>dF", picker("dap_frames"), "Frames")
