@@ -7,13 +7,11 @@ local function picker(name)
 	end
 end
 
+-- Only the four that have no other key. Symbols, references and implementations
+-- live on <leader>ls, grr and gri, and buffer diagnostics on gl.
 map("n", "<leader>xx", picker("diagnostics_workspace"), "Workspace diagnostics")
-map("n", "<leader>xX", picker("diagnostics_document"), "Buffer diagnostics")
 map("n", "<leader>xq", picker("quickfix"), "Quickfix")
 map("n", "<leader>xl", picker("loclist"), "Location list")
-map("n", "<leader>xs", picker("lsp_document_symbols"), "Symbols")
-map("n", "<leader>xr", picker("lsp_references"), "References")
-map("n", "<leader>xi", picker("lsp_implementations"), "Implementations")
 map("n", "<leader>xt", function()
 	-- todo-comments only builds its search pattern after startup finishes.
 	local config = require("todo-comments.config")
