@@ -1,11 +1,9 @@
 local map = Utils.map
 
 -- s is the everyday leap, but some filetypes and plugins take it for themselves.
--- Alt-s is free in every buffer and under a thumb from either grip, so it is the one
--- chord that always works. Alt-s is also the insert mode version: leap runs, then
--- insert resumes at wherever you landed.
+-- The insert mode version sits on Alt-s, under a thumb from either grip: leap runs,
+-- then insert resumes at wherever you landed.
 map({ "n", "x", "o" }, "s", "<Plug>(leap)", "Leap")
-map({ "n", "x", "o" }, "<A-s>", "<Plug>(leap)", "Leap from anywhere")
 map("n", "S", "<Plug>(leap-from-window)", "Leap across windows")
 map("i", "<A-s>", function()
 	vim.cmd("stopinsert")

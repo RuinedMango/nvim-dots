@@ -34,7 +34,6 @@ wk.add({
 	{ "<leader>c", group = "C#" },
 })
 
-require("keybindconf.defaults")
 require("keybindconf.buffer")
 require("keybindconf.window")
 require("keybindconf.time")
