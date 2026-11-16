@@ -1,7 +1,5 @@
 local map = Utils.map
 
-map("n", "<leader>dd", vim.diagnostic.open_float, "Line diagnostics")
-
 map("n", "<leader>db", function()
 	require("dap").toggle_breakpoint()
 end, "Toggle breakpoint")

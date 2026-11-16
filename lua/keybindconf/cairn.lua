@@ -1,12 +1,12 @@
 local map = Utils.map
 local cairn = require("cairn")
 
-map("n", "<leader>ha", function()
+map("n", "<leader>ma", function()
 	cairn.add_mark()
-end, "Cairn add mark")
-map("n", "<leader>hr", function()
+end, "Add mark")
+map("n", "<leader>mr", function()
 	cairn.remove_current()
-end, "Cairn remove mark")
-map("n", "<leader>ho", function()
+end, "Remove mark")
+map("n", "<leader>mo", function()
 	cairn.open_picker()
-end, "Open cairn")
+end, "Open marks")
