@@ -1,4 +1,4 @@
 local map = Utils.map
 
-map("n", "<leader>ss", "<Cmd>SessionSearch<CR>", "Search sessions")
-map("n", "<leader>sd", "<Cmd>SessionDelete<CR>", "Delete session")
+map("n", "<leader>qs", "<Cmd>SessionSearch<CR>", "Search sessions")
+map("n", "<leader>qd", "<Cmd>SessionDelete<CR>", "Delete session")

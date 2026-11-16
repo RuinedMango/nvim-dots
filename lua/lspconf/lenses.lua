@@ -106,7 +106,7 @@ local function run(lens)
 end
 
 -- jdtls turns its "N references" lens into a client-side command that fills the quickfix list
--- and opens it. Send that command to fzf-lua instead, so a lens and grr look the same.
+-- and opens it. Send that command to fzf-lua instead, so a lens and <leader>xr look the same.
 local function show_references(command)
 	-- executeClientCommand hands over the bare argument list, exec_cmd the whole command.
 	local arguments = command.arguments or command

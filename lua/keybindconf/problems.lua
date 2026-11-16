@@ -7,12 +7,14 @@ local function picker(name)
 	end
 end
 
-map("n", "<leader>pp", picker("diagnostics_workspace"), "Project diagnostics")
-map("n", "<leader>pb", picker("diagnostics_document"), "Buffer diagnostics")
-map("n", "<leader>pd", vim.diagnostic.open_float, "Line diagnostics")
-map("n", "<leader>pq", picker("quickfix"), "Quickfix")
-map("n", "<leader>pl", picker("loclist"), "Location list")
-map("n", "<leader>pt", function()
+map("n", "<leader>xx", picker("diagnostics_workspace"), "Workspace diagnostics")
+map("n", "<leader>xX", picker("diagnostics_document"), "Buffer diagnostics")
+map("n", "<leader>xq", picker("quickfix"), "Quickfix")
+map("n", "<leader>xl", picker("loclist"), "Location list")
+map("n", "<leader>xs", picker("lsp_document_symbols"), "Symbols")
+map("n", "<leader>xr", picker("lsp_references"), "References")
+map("n", "<leader>xi", picker("lsp_implementations"), "Implementations")
+map("n", "<leader>xt", function()
 	-- todo-comments only builds its search pattern after startup finishes.
 	local config = require("todo-comments.config")
 	if not config.loaded then

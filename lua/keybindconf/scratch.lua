@@ -1,3 +1,3 @@
 local map = Utils.map
 
-map("n", "<leader>sc", "<Cmd>Scratch<CR>", "Scratchpad")
+map("n", "<ss", "<Cmd>Scratch<CR>", "Scratchpad")
