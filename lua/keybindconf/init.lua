@@ -24,6 +24,7 @@ wk.add({
 })
 
 require("keybindconf.buffer")
+require("keybindconf.window")
 require("keybindconf.time")
 require("keybindconf.git")
 require("keybindconf.cairn")

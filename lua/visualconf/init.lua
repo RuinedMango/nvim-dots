@@ -26,6 +26,10 @@ vim.opt.sidescrolloff = 8
 vim.opt.updatetime = 300
 vim.opt.timeoutlen = 300
 
+-- No mouse: every action here has a key, and clicks only move the cursor by
+-- accident. Terminal text selection in kitty still works, that is not Neovim.
+vim.opt.mouse = ""
+
 -- Relative numbers within three lines of the cursor, absolute numbers past that.
 -- 'relativenumber' stays on only so the column repaints when the cursor moves.
 local function number_column()
