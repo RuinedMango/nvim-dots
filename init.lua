@@ -30,6 +30,7 @@ require("minuetconf")
 require("conformconf")
 require("ideconf")
 require("sessionconf")
+require("mediaconf")
 require("pomoconf")
 
 local autoCommands = {
