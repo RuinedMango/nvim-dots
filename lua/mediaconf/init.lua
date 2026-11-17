@@ -8,6 +8,23 @@ local M = {}
 
 local SOCKET = "/tmp/nvim-mpv.sock"
 
+-- Quality is a ceiling for yt-dlp, not an exact stream. mpv hands the url to its
+-- yt-dlp hook at load time, so changing it means reloading the file at the same
+-- position rather than flipping a property.
+local QUALITIES = {
+	{ "Best available", nil },
+	{ "2160p", 2160 },
+	{ "1440p", 1440 },
+	{ "1080p", 1080 },
+	{ "720p", 720 },
+	{ "480p", 480 },
+	{ "360p", 360 },
+	{ "240p", 240 },
+	{ "144p", 144 },
+}
+
+local quality, last_audio = nil, false
+
 -- Give the children the proxy too. yt-dlp reads HTTPS_PROXY, and mpv hands
 -- youtube urls to its own yt-dlp hook, so an editor level export covers both.
 local proxy = vim.env.MEDIA_PROXY
@@ -104,7 +121,7 @@ end
 
 -- Play a list of urls starting at index. Passing every result means "next" walks
 -- the rest of the search results instead of stopping.
-function M.play(urls, index, audio)
+function M.play(urls, index, audio, start)
 	if type(urls) == "string" then
 		urls, index = { urls }, 1
 	end
@@ -112,6 +129,7 @@ function M.play(urls, index, audio)
 		return
 	end
 	kill()
+	last_audio = audio and true or false
 
 	local cmd = {
 		"mpv",
@@ -126,6 +144,12 @@ function M.play(urls, index, audio)
 	else
 		cmd[#cmd + 1] = "--force-window=yes"
 		cmd[#cmd + 1] = "--title=Picture in Picture"
+		if quality then
+			cmd[#cmd + 1] = ("--ytdl-format=bestvideo[height<=%d]+bestaudio/best[height<=%d]"):format(quality, quality)
+		end
+	end
+	if start and start > 1 then
+		cmd[#cmd + 1] = ("--start=%.2f"):format(start)
 	end
 	if index and index > 1 then
 		cmd[#cmd + 1] = "--playlist-start=" .. index
@@ -135,6 +159,57 @@ function M.play(urls, index, audio)
 	end
 
 	vim.fn.jobstart(cmd, { detach = true })
+end
+
+-- Remember the ceiling, then reload whatever is playing so it takes effect now.
+function M.set_quality(height)
+	quality = height
+	if not running() then
+		vim.notify(
+			"Quality set to " .. (height and (height .. "p") or "best"),
+			vim.log.levels.INFO,
+			{ title = "Media" }
+		)
+		return
+	end
+	local url, position = property("path"), property("time-pos")
+	if not url or url == "" then
+		-- Nothing was loaded from a url, so the next play picks the setting up.
+		return
+	end
+	M.play(url, 1, last_audio, position)
+end
+
+function M.pick_quality()
+	local current
+	for _, entry in ipairs(QUALITIES) do
+		if entry[2] == quality then
+			current = entry[1]
+		end
+	end
+	require("fzf-lua").fzf_exec(
+		vim.tbl_map(function(entry)
+			return entry[1]
+		end, QUALITIES),
+		{
+			prompt = "Quality> ",
+			winopts = { title = "Quality " .. (current or "Best available") .. " " },
+			actions = {
+				default = function(selected)
+					local label = selected and selected[1]
+					if not label then
+						return
+					end
+					for _, entry in ipairs(QUALITIES) do
+						if entry[1] == label then
+							M.set_quality(entry[2])
+							return
+						end
+					end
+				end,
+			},
+		}
+	)
 end
 
 function M.toggle_pause()
