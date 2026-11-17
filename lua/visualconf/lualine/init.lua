@@ -119,11 +119,11 @@ require("lualine").setup({
 	},
 	sections = {
 		lualine_a = { "mode" },
-		lualine_b = { "branch", "diff", "diagnostics" },
+		lualine_b = { "branch", "diff", "diagnostics", media },
 		lualine_c = { pomo },
 		lualine_x = { dap_status, tests, tasks, opencode_status, "filetype" },
 		lualine_y = { "lsp_status" },
-		lualine_z = { media, clock, "location" },
+		lualine_z = { clock, "location" },
 	},
 	inactive_sections = {
 		lualine_a = {},
