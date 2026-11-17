@@ -8,6 +8,15 @@ local M = {}
 
 local SOCKET = "/tmp/nvim-mpv.sock"
 
+-- Give the children the proxy too. yt-dlp reads HTTPS_PROXY, and mpv hands
+-- youtube urls to its own yt-dlp hook, so an editor level export covers both.
+local proxy = vim.env.MEDIA_PROXY
+if proxy and proxy ~= "" then
+	vim.env.HTTPS_PROXY = vim.env.HTTPS_PROXY or proxy
+	vim.env.HTTP_PROXY = vim.env.HTTP_PROXY or proxy
+	vim.env.ALL_PROXY = vim.env.ALL_PROXY or proxy
+end
+
 local function notify_error(message)
 	vim.notify(message, vim.log.levels.WARN, { title = "Media" })
 end
