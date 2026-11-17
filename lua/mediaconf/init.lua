@@ -108,6 +108,72 @@ local function running()
 	return property("idle-active") ~= nil
 end
 
+-- The statusline asks for progress every second, so mpv is polled in the
+-- background and the answers land here. Asking from the component itself would
+-- block the redraw for up to the IPC timeout.
+local status = { active = false, position = 0, duration = 0, paused = false }
+
+local function read(name, apply)
+	request({ "get_property", name }, function(response)
+		local ok, decoded = pcall(vim.json.decode, response or "")
+		if ok and type(decoded) == "table" then
+			apply(decoded.data)
+		end
+	end)
+end
+
+local function refresh()
+	if not vim.uv.fs_stat(SOCKET) then
+		status.active = false
+		status.position, status.duration, status.paused = 0, 0, false
+		return
+	end
+	status.active = true
+	read("time-pos", function(value)
+		if type(value) == "number" then
+			status.position = value
+		end
+	end)
+	read("duration", function(value)
+		if type(value) == "number" then
+			status.duration = value
+		end
+	end)
+	read("pause", function(value)
+		status.paused = value == true
+	end)
+end
+
+local timer = vim.uv.new_timer()
+timer:start(0, 1000, vim.schedule_wrap(refresh))
+
+local function clock_time(seconds)
+	local total = math.max(0, math.floor(seconds or 0))
+	local hours = math.floor(total / 3600)
+	local minutes = math.floor((total % 3600) / 60)
+	if hours > 0 then
+		return ("%d:%02d:%02d"):format(hours, minutes, total % 60)
+	end
+	return ("%d:%02d"):format(minutes, total % 60)
+end
+
+-- One line for lualine: a small bar plus elapsed and total. Empty when idle.
+function M.progress()
+	if not status.active or status.duration <= 0 then
+		return ""
+	end
+	local ratio = math.min(1, math.max(0, status.position / status.duration))
+	local cells = 10
+	local filled = math.floor(ratio * cells + 0.5)
+	local bar = string.rep("█", filled) .. string.rep("░", cells - filled)
+	return ("%s %s %s/%s"):format(
+		status.paused and "▮▮" or "▶",
+		bar,
+		clock_time(status.position),
+		clock_time(status.duration)
+	)
+end
+
 local function kill()
 	if not vim.uv.fs_stat(SOCKET) then
 		return
@@ -117,6 +183,8 @@ local function kill()
 		return not vim.uv.fs_stat(SOCKET)
 	end, 10)
 	pcall(vim.uv.fs_unlink, SOCKET)
+	status.active = false
+	status.position, status.duration, status.paused = 0, 0, false
 end
 
 -- Play a list of urls starting at index. Passing every result means "next" walks

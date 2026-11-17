@@ -75,6 +75,15 @@ local function clock()
 	return os.date("%H:%M")
 end
 
+-- Empty unless mpv is actually playing, so the bar costs nothing while idle.
+local function media()
+	local ok, player = pcall(require, "mediaconf")
+	if not ok then
+		return ""
+	end
+	return player.progress()
+end
+
 require("lualine").setup({
 	options = {
 		icons_enabled = true,
@@ -114,7 +123,7 @@ require("lualine").setup({
 		lualine_c = { pomo },
 		lualine_x = { dap_status, tests, tasks, opencode_status, "filetype" },
 		lualine_y = { "lsp_status" },
-		lualine_z = { clock, "location" },
+		lualine_z = { media, clock, "location" },
 	},
 	inactive_sections = {
 		lualine_a = {},
