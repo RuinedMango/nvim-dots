@@ -175,14 +175,22 @@ local function search_command()
 	-- The tab matters. It is passed through single quotes to yt-dlp and used by
 	-- fzf as the field delimiter, so the list shows titles and holds the url.
 	local format = "%(title)s\t%(webpage_url)s"
-	return "yt-dlp --flat-playlist --no-warnings --print '" .. format .. "' ytsearch20:<query>"
+	local command = "yt-dlp --flat-playlist --no-progress --no-warnings --print '" .. format .. "'"
+	-- Point yt-dlp at a proxy when one is exported, otherwise it goes direct.
+	local proxy = vim.env.MEDIA_PROXY
+	if proxy and proxy ~= "" then
+		command = command .. " --proxy '" .. proxy .. "'"
+	end
+	return command .. " ytsearch20:<query>"
 end
 
 function M.search(audio)
 	require("fzf-lua").fzf_live(search_command(), {
 		prompt = audio and "Music> " or "YouTube> ",
 		query_delay = 700,
-		stderr_to_stdout = false,
+		-- Errors belong in the list. An empty picker with no reason is useless when
+		-- the network is the thing that broke.
+		stderr_to_stdout = true,
 		fzf_opts = { ["--delimiter"] = "\t", ["--with-nth"] = "1" },
 		actions = {
 			default = function(selected)
