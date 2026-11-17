@@ -1,9 +1,36 @@
 local Terminal = require("toggleterm.terminal").Terminal
 
+-- A bare `opencode` always starts a new conversation, which throws away the one
+-- you were in when the TUI closed. The service already tracks the last session
+-- per project, so ask it and reopen that one by id. `--continue` alone does the
+-- same thing, but it paints an error banner in a project with no history yet.
+local function resume_args()
+	local output = vim.fn.systemlist({ "opencode", "session", "list", "--format", "json", "-n", "1" })
+	if vim.v.shell_error ~= 0 then
+		return {}
+	end
+	local ok, sessions = pcall(vim.json.decode, table.concat(output, "\n"))
+	local id = ok and type(sessions) == "table" and sessions[1] and sessions[1].id
+	if type(id) ~= "string" or not id:find("^ses") then
+		return {}
+	end
+	return { "--session", id }
+end
+
+-- Resolved on every spawn, not once at startup, so a session created in the TUI
+-- is the one that comes back the next time it opens.
+local function cmd()
+	local argv = { "opencode" }
+	for _, arg in ipairs(resume_args()) do
+		argv[#argv + 1] = vim.fn.shellescape(arg)
+	end
+	return table.concat(argv, " ")
+end
+
 -- The TUI is only a client. Sessions live in the background service, so closing
 -- this window never interrupts one that is already running.
 local tui = Terminal:new({
-	cmd = "opencode",
+	cmd = cmd,
 	direction = "vertical",
 	hidden = true,
 	close_on_exit = false,
