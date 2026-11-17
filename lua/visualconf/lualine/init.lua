@@ -70,6 +70,11 @@ local function tests()
 	return test_cache.count > 0 and "󰅚 " .. test_cache.count or ""
 end
 
+-- lualine refreshes the statusline every second, so minutes tick over on their own.
+local function clock()
+	return os.date("%H:%M")
+end
+
 require("lualine").setup({
 	options = {
 		icons_enabled = true,
@@ -109,7 +114,7 @@ require("lualine").setup({
 		lualine_c = { pomo },
 		lualine_x = { dap_status, tests, tasks, opencode_status, "filetype" },
 		lualine_y = { "lsp_status" },
-		lualine_z = { "location" },
+		lualine_z = { clock, "location" },
 	},
 	inactive_sections = {
 		lualine_a = {},
