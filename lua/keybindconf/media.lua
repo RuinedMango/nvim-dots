@@ -9,10 +9,10 @@ end
 -- y for yt-dlp. Video goes to the Picture in Picture window, audio opens no window at all.
 map("n", "<leader>yy", function()
 	require("mediaconf").search(false)
-end, "Search YouTube")
+end, "Live YouTube search")
 map("n", "<leader>ya", function()
 	require("mediaconf").search(true)
-end, "Search music")
+end, "Live music search")
 map("n", "<leader>yp", media("toggle_pause"), "Pause or resume")
 map("n", "<leader>yn", media("next"), "Next")
 map("n", "<leader>yq", media("stop"), "Stop")

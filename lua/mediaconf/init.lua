@@ -168,53 +168,31 @@ function M.now_playing()
 	notify_error(title)
 end
 
--- yt-dlp search, then fzf-lua for the pick. Streaming happens in mpv, so the
--- search itself only needs the metadata pass.
+-- fzf-lua's live mode turns the picker into a selector: fuzzy matching is off and
+-- every typed query reruns the command. yt-dlp takes a second or two per search,
+-- so query_delay waits for a pause in typing before the reload fires.
+local function search_command()
+	-- The tab matters. It is passed through single quotes to yt-dlp and used by
+	-- fzf as the field delimiter, so the list shows titles and holds the url.
+	local format = "%(title)s\t%(webpage_url)s"
+	return "yt-dlp --flat-playlist --no-warnings --print '" .. format .. "' ytsearch20:<query>"
+end
+
 function M.search(audio)
-	local prompt = audio and "Music search: " or "YouTube search: "
-	vim.ui.input({ prompt = prompt }, function(query)
-		if not query or query == "" then
-			return
-		end
-		vim.system({
-			"yt-dlp",
-			"--flat-playlist",
-			"--no-warnings",
-			"--print",
-			"%(title)s\t%(webpage_url)s",
-			"ytsearch15:" .. query,
-		}, { text = true }, function(out)
-			local lines = vim.split(out.stdout or "", "\n", { trimempty = true })
-			local urls = {}
-			for _, line in ipairs(lines) do
-				urls[#urls + 1] = line:match("\t(.-)$")
-			end
-			if #urls == 0 then
-				vim.schedule(function()
-					notify_error("No results for " .. query)
-				end)
-				return
-			end
-			vim.schedule(function()
-				require("fzf-lua").fzf_exec(lines, {
-					prompt = audio and "Play audio> " or "Play video> ",
-					fzf_opts = { ["--delimiter"] = "\t", ["--with-nth"] = "1" },
-					actions = {
-						default = function(selected)
-							local line = selected and selected[1]
-							local index
-							for i, entry in ipairs(lines) do
-								if entry == line then
-									index = i
-								end
-							end
-							M.play(urls, index or 1, audio)
-						end,
-					},
-				})
-			end)
-		end)
-	end)
+	require("fzf-lua").fzf_live(search_command(), {
+		prompt = audio and "Music> " or "YouTube> ",
+		query_delay = 700,
+		stderr_to_stdout = false,
+		fzf_opts = { ["--delimiter"] = "\t", ["--with-nth"] = "1" },
+		actions = {
+			default = function(selected)
+				local url = selected and selected[1] and selected[1]:match("\t(.-)$")
+				if url then
+					M.play(url, 1, audio)
+				end
+			end,
+		},
+	})
 end
 
 function M.play_under_cursor()
