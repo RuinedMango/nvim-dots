@@ -29,23 +29,33 @@ end
 
 -- The TUI paints its own transcript. Neovim's scrollback only holds its screen
 -- updates, so scrolling there shows a pile of escape codes instead of the
--- conversation. Send the TUI's own scroll keys instead. Ctrl+Alt only survives
--- a terminal buffer through the kitty keyboard protocol, which the TUI turns on.
+-- conversation. The TUI's Ctrl+Alt keys only parse as a base letter plus
+-- modifier 7; Neovim encodes <C-A-y> with the control codepoint, which the TUI
+-- ignores, so the bytes go straight to the job.
 local tui_scroll = {
-	{ "<A-k>", "<C-A-y>", "Scroll the transcript up a line" },
-	{ "<A-j>", "<C-A-e>", "Scroll the transcript down a line" },
-	{ "<A-h>", "<C-A-u>", "Scroll the transcript up half a page" },
-	{ "<A-l>", "<C-A-d>", "Scroll the transcript down half a page" },
-	{ "<A-g>", "<Home>", "Jump to the first message" },
-	{ "<A-G>", "<End>", "Jump to the last message" },
+	{ "<A-k>", "\27[121;7u", "Scroll the transcript up a line" },
+	{ "<A-j>", "\27[101;7u", "Scroll the transcript down a line" },
+	{ "<A-h>", "\27[117;7u", "Scroll the transcript up half a page" },
+	{ "<A-l>", "\27[100;7u", "Scroll the transcript down half a page" },
+	{ "<A-g>", string.rep("\27[5~", 25), "Jump to the first message" },
+	{ "<A-G>", "\27[F", "Jump to the last message" },
 }
+
+local function tui_send(buf, bytes)
+	local job = vim.b[buf].terminal_job_id
+	if job and job > 0 then
+		vim.api.nvim_chan_send(job, bytes)
+	end
+end
 
 -- Give a TUI buffer its own scroll keys and put the cursor back in terminal
 -- mode. The defer lets the window switch finish, or startinsert is dropped and
 -- the buffer stays in terminal-normal.
 local function prime_tui(buf)
 	for _, scroll in ipairs(tui_scroll) do
-		vim.keymap.set("t", scroll[1], scroll[2], { buffer = buf, desc = scroll[3] })
+		vim.keymap.set({ "n", "t" }, scroll[1], function()
+			tui_send(buf, scroll[2])
+		end, { buffer = buf, desc = scroll[3] })
 	end
 	vim.schedule(function()
 		if vim.api.nvim_get_current_buf() == buf then
