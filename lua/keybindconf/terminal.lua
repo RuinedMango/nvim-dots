@@ -12,12 +12,13 @@ map("t", "<A-x>", [[<C-\><C-n>]], "Leave terminal mode")
 -- ("Can't re-enter normal mode from terminal mode"), and every trip back into
 -- terminal mode snaps the view to the live cursor. So these leave terminal mode
 -- on the first press and stay in it, and Alt-x comes back. Once out, plain
--- motions, search and yank all work on the scrollback as well.
+-- motions, search and yank all work on the scrollback as well. The four keys
+-- sit on one row: j and k a line, h and l half a page.
 local scrollback = {
 	{ "<A-k>", "<C-y>", "Scroll up a line" },
 	{ "<A-j>", "<C-e>", "Scroll down a line" },
-	{ "<A-u>", "<C-u>", "Scroll up half a page" },
-	{ "<A-d>", "<C-d>", "Scroll down half a page" },
+	{ "<A-h>", "<C-u>", "Scroll up half a page" },
+	{ "<A-l>", "<C-d>", "Scroll down half a page" },
 	{ "<A-g>", "gg", "Scroll to the start" },
 	{ "<A-G>", "G", "Scroll to the end" },
 }
