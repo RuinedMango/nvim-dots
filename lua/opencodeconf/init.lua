@@ -27,6 +27,33 @@ local function cmd()
 	return table.concat(argv, " ")
 end
 
+-- The TUI paints its own transcript. Neovim's scrollback only holds its screen
+-- updates, so scrolling there shows a pile of escape codes instead of the
+-- conversation. Send the TUI's own scroll keys instead. Ctrl+Alt only survives
+-- a terminal buffer through the kitty keyboard protocol, which the TUI turns on.
+local tui_scroll = {
+	{ "<A-k>", "<C-A-y>", "Scroll the transcript up a line" },
+	{ "<A-j>", "<C-A-e>", "Scroll the transcript down a line" },
+	{ "<A-h>", "<C-A-u>", "Scroll the transcript up half a page" },
+	{ "<A-l>", "<C-A-d>", "Scroll the transcript down half a page" },
+	{ "<A-g>", "<Home>", "Jump to the first message" },
+	{ "<A-G>", "<End>", "Jump to the last message" },
+}
+
+-- Give a TUI buffer its own scroll keys and put the cursor back in terminal
+-- mode. The defer lets the window switch finish, or startinsert is dropped and
+-- the buffer stays in terminal-normal.
+local function prime_tui(buf)
+	for _, scroll in ipairs(tui_scroll) do
+		vim.keymap.set("t", scroll[1], scroll[2], { buffer = buf, desc = scroll[3] })
+	end
+	vim.schedule(function()
+		if vim.api.nvim_get_current_buf() == buf then
+			vim.cmd("startinsert")
+		end
+	end)
+end
+
 -- The TUI is only a client. Sessions live in the background service, so closing
 -- this window never interrupts one that is already running.
 local tui = Terminal:new({
@@ -38,7 +65,23 @@ local tui = Terminal:new({
 		vim.keymap.set({ "n", "t" }, "<C-.>", function()
 			term:close()
 		end, { buffer = term.bufnr, desc = "Close OpenCode" })
-		vim.cmd("startinsert")
+		prime_tui(term.bufnr)
+	end,
+})
+
+-- auto-session restores this terminal straight from the last session, which
+-- skips on_open. Prime the restored buffer too, or it sits in terminal-normal
+-- and the scroll keys move its cursor instead of the transcript.
+vim.api.nvim_create_autocmd({ "TermOpen", "SessionLoadPost" }, {
+	callback = function(event)
+		local buf = event.buf or vim.api.nvim_get_current_buf()
+		if vim.bo[buf].buftype ~= "terminal" then
+			return
+		end
+		if not vim.api.nvim_buf_get_name(buf):find("opencode", 1, true) then
+			return
+		end
+		prime_tui(buf)
 	end,
 })
 
