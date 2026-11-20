@@ -57,6 +57,11 @@ local function prime_tui(buf)
 			tui_send(buf, scroll[2])
 		end, { buffer = buf, desc = scroll[3] })
 	end
+	-- The panel is usually the window you were typing in when you quit. A plain
+	-- :q there closes only the panel, so turn it into a full quit.
+	vim.api.nvim_buf_call(buf, function()
+		vim.cmd([[cnoreabbrev <buffer> <expr> q getcmdtype() == ':' && getcmdline() ==# 'q' ? 'qa' : 'q']])
+	end)
 	vim.schedule(function()
 		if vim.api.nvim_get_current_buf() == buf then
 			vim.cmd("startinsert")
