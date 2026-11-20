@@ -57,11 +57,6 @@ local function prime_tui(buf)
 			tui_send(buf, scroll[2])
 		end, { buffer = buf, desc = scroll[3] })
 	end
-	-- The panel is usually the window you were typing in when you quit. A plain
-	-- :q there closes only the panel, so turn it into a full quit.
-	vim.api.nvim_buf_call(buf, function()
-		vim.cmd([[cnoreabbrev <buffer> <expr> q getcmdtype() == ':' && getcmdline() ==# 'q' ? 'qa' : 'q']])
-	end)
 	vim.schedule(function()
 		if vim.api.nvim_get_current_buf() == buf then
 			vim.cmd("startinsert")
@@ -84,19 +79,35 @@ local tui = Terminal:new({
 	end,
 })
 
+-- The panel is usually the window you were typing in when you quit. A plain :q
+-- there closes only the panel, so turn it into a full quit. This is global and
+-- checks the buffer when the abbreviation runs, so a restored panel still gets
+-- it even if prime_tui never ran for that buffer.
+vim.cmd(
+	[[cnoreabbrev <expr> q getcmdtype() ==# ':' && getcmdline() ==# 'q' && &buftype ==# 'terminal' && expand('%') =~# 'opencode' ? 'qa' : 'q']]
+)
+
+local function is_tui(buf)
+	return vim.bo[buf].buftype == "terminal" and vim.api.nvim_buf_get_name(buf):find("opencode", 1, true) ~= nil
+end
+
 -- auto-session restores this terminal straight from the last session, which
--- skips on_open. Prime the restored buffer too, or it sits in terminal-normal
--- and the scroll keys move its cursor instead of the transcript.
+-- skips on_open. Prime every restored TUI buffer, not just the current one, or
+-- it sits in terminal-normal and the scroll keys move its cursor instead of the
+-- transcript.
 vim.api.nvim_create_autocmd({ "TermOpen", "SessionLoadPost" }, {
 	callback = function(event)
-		local buf = event.buf or vim.api.nvim_get_current_buf()
-		if vim.bo[buf].buftype ~= "terminal" then
+		if event.event == "TermOpen" then
+			if is_tui(event.buf) then
+				prime_tui(event.buf)
+			end
 			return
 		end
-		if not vim.api.nvim_buf_get_name(buf):find("opencode", 1, true) then
-			return
+		for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+			if vim.api.nvim_buf_is_loaded(buf) and is_tui(buf) then
+				prime_tui(buf)
+			end
 		end
-		prime_tui(buf)
 	end,
 })
 
