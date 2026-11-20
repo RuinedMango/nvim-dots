@@ -16,6 +16,10 @@ vim.api.nvim_create_autocmd("WinLeave", {
 		if vim.bo[buf].filetype ~= "toggleterm" or closing[win] then
 			return
 		end
+		-- The OpenCode panel is long lived, not a scratch float. Leave it alone.
+		if vim.api.nvim_buf_get_name(buf):find("opencode", 1, true) then
+			return
+		end
 		closing[win] = true
 		local _, term = require("toggleterm.terminal").identify(vim.api.nvim_buf_get_name(buf))
 		vim.schedule(function()
