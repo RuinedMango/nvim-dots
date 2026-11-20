@@ -52,4 +52,35 @@ function M.toggle_virtual_lines()
 	vim.diagnostic.config({ virtual_lines = enabled and virtual_lines or false })
 end
 
+-- The wrapped lines are computed when diagnostics are shown, so a window
+-- resize leaves them at the old width until the next diagnostic update. Show
+-- them again once the layout settles.
+local pending = false
+
+local function refresh()
+	if pending then
+		return
+	end
+	pending = true
+	vim.defer_fn(function()
+		pending = false
+		local seen = {}
+		for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+			if vim.api.nvim_win_is_valid(win) then
+				local buf = vim.api.nvim_win_get_buf(win)
+				if not seen[buf] and #vim.diagnostic.get(buf) > 0 then
+					seen[buf] = true
+					vim.api.nvim_win_call(win, function()
+						vim.diagnostic.show(nil, buf)
+					end)
+				end
+			end
+		end
+	end, 50)
+end
+
+vim.api.nvim_create_autocmd({ "WinResized", "VimResized", "SessionLoadPost" }, {
+	callback = refresh,
+})
+
 return M
