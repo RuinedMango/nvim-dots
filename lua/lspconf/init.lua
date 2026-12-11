@@ -1,10 +1,16 @@
 require("lspconf.haxe_language_server")
 
 -- ZVM installs zls beside the Zig version it manages, so take that binary over the Mason copy:
--- the two drift apart and only the ZVM one matches the toolchain in use.
-local zvm_zls = vim.fs.joinpath(vim.fn.expand("~"), ".zvm", "bin", "zls")
+-- the two drift apart and only the ZVM one matches the toolchain in use. zls finds the compiler
+-- through PATH, so the same bin dir has to go first or it runs without a Zig at all.
+local zvm_bin = vim.fs.joinpath(vim.fn.expand("~"), ".zvm", "bin")
+local zvm_zls = vim.fs.joinpath(zvm_bin, "zls")
 if vim.fn.executable(zvm_zls) == 1 then
-	vim.lsp.config("zls", { cmd = { zvm_zls } })
+	local sep = package.config:sub(1, 1) == "\\" and ";" or ":"
+	vim.lsp.config("zls", {
+		cmd = { zvm_zls },
+		cmd_env = { PATH = zvm_bin .. sep .. (vim.env.PATH or "") },
+	})
 	vim.lsp.enable("zls")
 end
 
