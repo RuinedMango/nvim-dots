@@ -1,5 +1,13 @@
 require("lspconf.haxe_language_server")
 
+-- ZVM installs zls beside the Zig version it manages, so take that binary over the Mason copy:
+-- the two drift apart and only the ZVM one matches the toolchain in use.
+local zvm_zls = vim.fs.joinpath(vim.fn.expand("~"), ".zvm", "bin", "zls")
+if vim.fn.executable(zvm_zls) == 1 then
+	vim.lsp.config("zls", { cmd = { zvm_zls } })
+	vim.lsp.enable("zls")
+end
+
 -- Mason's jdtls needs a JDK 25+ runtime; pass one without changing the system default.
 local function newest_jdk()
 	local best
